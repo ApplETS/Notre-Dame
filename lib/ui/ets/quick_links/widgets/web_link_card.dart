@@ -24,17 +24,29 @@ class WebLinkCard extends StatelessWidget {
             borderRadius: const BorderRadius.all(Radius.circular(10)),
             onTap: () => model.onLinkClicked(_links),
             splashColor: AppPalette.etsLightRed.withAlpha(50),
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                children: [
-                  Expanded(flex: 40, child: _links.image),
-                  FittedBox(
-                    fit: BoxFit.fitWidth,
-                    child: Text(_links.name, style: const TextStyle(color: AppPalette.etsLightRed, fontSize: 18.0)),
+            child: Column(
+              children: [
+                SizedBox(
+                  width: double.infinity,
+                  child: ColoredBox(
+                    color: AppPalette.etsLightRed,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Text(
+                        _links.name,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white, fontSize: 18.0, overflow: TextOverflow.ellipsis),
+                      ),
+                    ),
                   ),
-                ],
-              ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: FittedBox(fit: BoxFit.contain, child: _links.image),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
