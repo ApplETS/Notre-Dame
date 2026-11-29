@@ -16,7 +16,7 @@ class WebLinkCard extends StatelessWidget {
 
   static const double _cardElevation = 4.0;
   static const double _cardBorderRadius = 10.0;
-  static const double _titleBorderRadius = 2.5;
+  static const double _titleBorderRadius = 5.0;
   static const double _titleHeaderHeight = 38.0;
   static const double _titlePadding = 8.0;
   static const double _titleFontSize = 18.0;
