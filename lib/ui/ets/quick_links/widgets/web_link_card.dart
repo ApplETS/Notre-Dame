@@ -58,7 +58,7 @@ class WebLinkCard extends StatelessWidget {
                         minFontSize: _titleMinFontSize,
                         stepGranularity: 1,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white, fontSize: _titleFontSize),
+                        style: const TextStyle(color: Colors.white, fontSize: _titleFontSize, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
