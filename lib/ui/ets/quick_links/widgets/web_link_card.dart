@@ -6,8 +6,8 @@ import 'package:stacked/stacked.dart';
 // Project imports:
 import 'package:notredame/data/models/quick_link.dart';
 import 'package:notredame/ui/core/themes/app_palette.dart';
-import 'package:notredame/ui/ets/quick_links/view_model/web_link_card_viewmodel.dart';
 import 'package:notredame/ui/core/themes/app_theme.dart';
+import 'package:notredame/ui/ets/quick_links/view_model/web_link_card_viewmodel.dart';
 
 class WebLinkCard extends StatelessWidget {
   final QuickLink _links;
@@ -67,10 +67,7 @@ class WebLinkCard extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(_imagePadding),
                     child: ColorFiltered(
-                      colorFilter: ColorFilter.mode(
-                        context.theme.appColors.quickLinksIcon,
-                        BlendMode.srcIn,
-                      ),
+                      colorFilter: ColorFilter.mode(context.theme.appColors.quickLinksIcon, BlendMode.srcIn),
                       child: FittedBox(fit: BoxFit.contain, child: _links.image),
                     ),
                   ),
