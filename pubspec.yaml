@@ -47,7 +47,7 @@ dependencies:
   table_calendar: ^3.3.0
   auto_size_text: ^3.0.0
   gpt_markdown: ^1.4.1
-  flutter_svg: ^2.5.0
+  flutter_svg: ^2.5.1
   font_awesome_flutter: ^11.0.0
   calendar_view: ^2.0.0
   reorderable_grid_view: ^2.2.8
