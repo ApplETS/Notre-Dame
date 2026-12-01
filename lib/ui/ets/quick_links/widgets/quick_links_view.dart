@@ -127,8 +127,7 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
         child: Stack(
           children: [
             WebLinkCard(quickLinks[index]),
-            if (_editMode && quickLinks[index].id != 1) // Don't show delete button for Security QuickLink
-              Positioned(top: 0, left: 0, child: buildButtonFunction(model, index)),
+            if (_editMode) Positioned(top: 0, left: 0, child: buildButtonFunction(model, index)),
           ],
         ),
       ),
@@ -136,21 +135,24 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
   }
 
   Container _buildDeleteButton(QuickLinksViewModel model, int index) {
-    return Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(color: AppPalette.grey.darkGrey, shape: BoxShape.circle),
-      child: IconButton(
-        padding: EdgeInsets.zero,
-        icon: Icon(Icons.close, color: AppPalette.grey.white, size: 16),
-        tooltip: AppIntl.of(context)!.ets_hide_quick_link(model.quickLinkList[index].name),
-        onPressed: () {
-          setState(() {
-            model.deleteQuickLink(index);
-          });
-        },
-      ),
-    );
+    if (model.quickLinkList.length > 1) {
+      return Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(color: AppPalette.grey.darkGrey, shape: BoxShape.circle),
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          icon: Icon(Icons.close, color: AppPalette.grey.white, size: 16),
+          tooltip: AppIntl.of(context)!.ets_hide_quick_link(model.quickLinkList[index].name),
+          onPressed: () {
+            setState(() {
+              model.deleteQuickLink(index);
+            });
+          },
+        ),
+      );
+    }
+    return Container();
   }
 
   Container _buildAddButton(QuickLinksViewModel model, int index) {

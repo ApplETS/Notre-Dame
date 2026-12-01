@@ -50,7 +50,7 @@ void main() {
         expect(listview, findsOneWidget);
 
         final listTile = find.byType(ListTile);
-        expect(listTile, findsNWidgets(8));
+        expect(listTile, findsNWidgets(9));
       });
 
       testWidgets('has 1 listView and 9 listTiles when privacy policy enabled', (WidgetTester tester) async {
@@ -61,7 +61,7 @@ void main() {
         expect(listview, findsOneWidget);
 
         final listTile = find.byType(ListTile);
-        expect(listTile, findsNWidgets(9));
+        expect(listTile, findsNWidgets(10));
       });
 
       group('navigation - ', () {
@@ -156,6 +156,20 @@ void main() {
           await tester.pump();
 
           verify(navigationServiceMock.pushNamed(RouterPaths.faq)).called(1);
+        });
+
+        testWidgets('security', (WidgetTester tester) async {
+          RemoteConfigServiceMock.stubGetPrivacyPolicyEnabled(remoteConfigServiceMock, toReturn: false);
+          await tester.pumpWidget(localizedWidget(child: const MoreView()));
+          await tester.pumpAndSettle(const Duration(seconds: 1));
+
+          // Tap the button.
+          await tester.tap(find.widgetWithText(ListTile, intl.ets_security_title));
+
+          // Rebuild the widget after the state has changed.
+          await tester.pump();
+
+          verify(navigationServiceMock.pushNamed(RouterPaths.security)).called(1);
         });
 
         testWidgets('settings', (WidgetTester tester) async {
