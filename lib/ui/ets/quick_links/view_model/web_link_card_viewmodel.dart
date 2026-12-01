@@ -12,7 +12,6 @@ class WebLinkCardViewModel extends BaseViewModel {
 
   final LaunchUrlService _launchUrlService = locator<LaunchUrlService>();
 
-  /// used to open a website or the security view
   Future<void> onLinkClicked(QuickLink link) async {
     _analyticsService.logEvent("QuickLink", "QuickLink clicked: ${link.name}");
     _launchUrlService.launchInBrowser(link.link);
