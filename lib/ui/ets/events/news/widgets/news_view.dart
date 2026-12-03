@@ -121,7 +121,7 @@ class _NewsViewState extends State<NewsView> {
                           firstPageProgressIndicatorBuilder: (context) => _buildSkeletonLoader(),
                           newPageProgressIndicatorBuilder: (context) => const NewsCardSkeleton(),
                           noMoreItemsIndicatorBuilder: (context) => _buildNoMoreNewsCard(),
-                          firstPageErrorIndicatorBuilder: (context) => _buildError(model.pagingController),
+                          firstPageErrorIndicatorBuilder: (context, error) => _buildError(model.pagingController),
                         ),
                         state: state,
                         fetchNextPage: fetchNextPage,
