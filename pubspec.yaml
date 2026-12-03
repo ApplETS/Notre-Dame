@@ -16,7 +16,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
-  material_ui: ^1.11.1
+  material_ui: ^1.12.0
 
   # Architecture
   get_it: ^8.2.0
@@ -51,7 +51,7 @@ dependencies:
   font_awesome_flutter: ^11.0.0
   calendar_view: ^2.0.0
   reorderable_grid_view: ^2.2.8
-  infinite_scroll_pagination: ^5.1.1
+  infinite_scroll_pagination: ^6.0.0
 
   # Animations
   skeletonizer: ^3.0.0
