@@ -5,7 +5,7 @@ description: The 5th generation of ÉTSMobile, the main gateway between the Éco
 # pub.dev using `pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 5.1.2
+version: 5.1.5
 
 environment:
   sdk: '>=3.9.0 <4.0.0'
@@ -16,7 +16,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
-  material_ui: ^1.11.1
+  material_ui: ^1.12.0
 
   # Architecture
   get_it: ^8.2.0
@@ -47,11 +47,11 @@ dependencies:
   table_calendar: ^3.3.0
   auto_size_text: ^3.0.0
   gpt_markdown: ^1.4.1
-  flutter_svg: ^2.5.0
+  flutter_svg: ^2.5.1
   font_awesome_flutter: ^11.0.0
   calendar_view: ^2.0.0
   reorderable_grid_view: ^2.2.8
-  infinite_scroll_pagination: ^5.1.1
+  infinite_scroll_pagination: ^6.0.0
 
   # Animations
   skeletonizer: ^3.0.0
