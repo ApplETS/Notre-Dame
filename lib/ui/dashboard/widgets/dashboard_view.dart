@@ -46,11 +46,8 @@ class _DashboardViewState extends State<DashboardView> with SingleTickerProvider
                       SafeArea(
                         top: false,
                         bottom: false,
-                        child: DashboardPhoneLayout(
-                            model: model,
-                            viewportHeight: constraints.maxHeight
-                        ),
-                      )
+                        child: DashboardPhoneLayout(model: model, viewportHeight: constraints.maxHeight),
+                      ),
                     ],
                   ),
                 );

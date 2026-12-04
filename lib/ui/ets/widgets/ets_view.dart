@@ -25,12 +25,8 @@ class _ETSViewState extends State<ETSView> {
   Widget build(BuildContext context) {
     if (!_remoteConfigService.helloFeatureToggle) {
       return BaseScaffold(
-          appBar: _buildAppBar(context),
-          body: const SafeArea(
-              top: false,
-              bottom: false,
-              child: QuickLinksView(),
-          ),
+        appBar: _buildAppBar(context),
+        body: const SafeArea(top: false, bottom: false, child: QuickLinksView()),
       );
     }
 
