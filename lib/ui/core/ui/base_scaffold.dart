@@ -80,6 +80,7 @@ class _BaseScaffoldState extends State<BaseScaffold> {
     return SafeArea(
       top: false,
       bottom: false,
+      right: false,
       child: Stack(alignment: Alignment.center, children: [widget.body!, if (_isOffline) _buildOfflineBar()]),
     );
   }
