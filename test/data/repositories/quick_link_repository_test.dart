@@ -91,7 +91,7 @@ void main() {
     });
     group("getQuickLinks - ", () {
       const remoteJson =
-          '[{"id":"3","nameFr":"Bibliotech","nameEn":"Bibliotech","icon":"book","link":"https://www.etsmtl.ca"},'
+          '[{"id":"3","nameFr":"Bibliotech","nameEn":"Bibliotech","svg":"<svg xmlns=\\"http://www.w3.org/2000/svg\\" viewBox=\\"0 0 10 10\\"><rect width=\\"10\\" height=\\"10\\"/></svg>","link":"https://www.etsmtl.ca"},'
           '{"id":42,"nameFr":"Nouveau","nameEn":"New","link":"https://etsmtl.ca"}]';
 
       test("Uses Remote Config when valid and saves it to cache.", () async {

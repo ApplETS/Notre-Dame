@@ -53,7 +53,7 @@ class QuickLinkRepository {
           (data) => QuickLink(
             id: data.id,
             name: isFrench ? data.nameFr : data.nameEn,
-            image: buildQuickLinkImage(icon: data.icon, svg: data.svg),
+            image: buildQuickLinkImage(svg: data.svg),
             link: data.link,
           ),
         )

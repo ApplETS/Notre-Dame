@@ -23,21 +23,25 @@ void main() {
   });
 
   group("buildQuickLinkImage - ", () {
-    test("uses the library icon when the FontAwesomeIcons name is known.", () {
-      expect(buildQuickLinkImage(icon: 'addressBook', svg: rawSvg), isA<FittedBox>());
-    });
+    test("uses the svg tinted with the app color.", () {
+      final image = buildQuickLinkImage(svg: rawSvg);
 
-    test("ignores names that are not FontAwesomeIcons constant names.", () {
-      expect(buildQuickLinkImage(icon: 'address-book', svg: rawSvg), isA<SvgPicture>());
-    });
-
-    test("uses the svg when there is no known icon.", () {
-      expect(buildQuickLinkImage(svg: rawSvg), isA<SvgPicture>());
+      expect(image, isA<SvgPicture>());
+      expect((image as SvgPicture).colorFilter, quickLinkColorFilter);
     });
 
     test("falls back to the placeholder when nothing is usable.", () {
       expect(buildQuickLinkImage(svg: 'not an svg'), isA<FittedBox>());
       expect(buildQuickLinkImage(), isA<FittedBox>());
+    });
+  });
+
+  group("quickLinkAssetImage - ", () {
+    test("loads the bundled svg tinted with the app color.", () {
+      final image = quickLinkAssetImage('ic_gus.svg');
+
+      expect(image, isA<SvgPicture>());
+      expect((image as SvgPicture).colorFilter, quickLinkColorFilter);
     });
   });
 }

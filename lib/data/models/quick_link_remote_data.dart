@@ -3,23 +3,21 @@ import 'dart:convert';
 
 /// A quick link as described in the `quicklinks_values` Firebase Remote Config parameter.
 ///
-/// Expected JSON for one link (either `icon` OR `svg`, never both):
+/// Expected JSON for one link:
 /// ```json
 /// {
 ///   "id": 3,
 ///   "nameFr": "Bibliotech",
 ///   "nameEn": "Bibliotech",
-///   "icon": "book",                 // FontAwesomeIcons constant name (see quickLinkIcons in quick_link_icons.dart)
-///   "svg": "<svg ...>...</svg>",    // OR a raw SVG string
+///   "svg": "<svg ...>...</svg>",    // raw monochrome SVG, tinted by the app (see quick_link_icons.dart)
 ///   "link": "https://www.etsmtl.ca/Bibliotheque/Accueil"  // opened in the browser
 /// }
 /// ```
-/// If neither `icon` nor `svg` is usable, a placeholder icon is displayed.
+/// If `svg` is missing or unusable, a placeholder icon is displayed.
 class QuickLinkRemoteData {
   final int id;
   final String nameFr;
   final String nameEn;
-  final String? icon;
   final String? svg;
   final String link;
 
@@ -28,7 +26,6 @@ class QuickLinkRemoteData {
     required this.nameFr,
     required this.nameEn,
     required this.link,
-    this.icon,
     this.svg,
   });
 
@@ -50,7 +47,6 @@ class QuickLinkRemoteData {
       nameFr: nameFr,
       nameEn: nameEn,
       link: link,
-      icon: nonEmpty(json['icon']),
       svg: nonEmpty(json['svg']),
     );
   }
@@ -59,7 +55,6 @@ class QuickLinkRemoteData {
     'id': id,
     'nameFr': nameFr,
     'nameEn': nameEn,
-    if (icon != null) 'icon': icon,
     if (svg != null) 'svg': svg,
     'link': link,
   };

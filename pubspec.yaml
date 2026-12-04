@@ -101,6 +101,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/quick_links/
     - assets/markdown/
     - assets/icons/
     - assets/animations/
