@@ -21,13 +21,7 @@ class QuickLinkRemoteData {
   final String? svg;
   final String link;
 
-  QuickLinkRemoteData({
-    required this.id,
-    required this.nameFr,
-    required this.nameEn,
-    required this.link,
-    this.svg,
-  });
+  QuickLinkRemoteData({required this.id, required this.nameFr, required this.nameEn, required this.link, this.svg});
 
   factory QuickLinkRemoteData.fromJson(Map<String, dynamic> json) {
     final rawId = json['id'];
@@ -42,13 +36,7 @@ class QuickLinkRemoteData {
 
     String? nonEmpty(dynamic value) => value is String && value.trim().isNotEmpty ? value.trim() : null;
 
-    return QuickLinkRemoteData(
-      id: id,
-      nameFr: nameFr,
-      nameEn: nameEn,
-      link: link,
-      svg: nonEmpty(json['svg']),
-    );
+    return QuickLinkRemoteData(id: id, nameFr: nameFr, nameEn: nameEn, link: link, svg: nonEmpty(json['svg']));
   }
 
   Map<String, dynamic> toJson() => {
