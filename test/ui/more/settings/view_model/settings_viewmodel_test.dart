@@ -1,8 +1,6 @@
-// Flutter imports:
-import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mockito/mockito.dart';
 
 // Project imports:
@@ -35,13 +33,8 @@ void main() {
 
         expect(viewModel.locale, const Locale('fr'));
         expect(viewModel.theme, ThemeMode.system);
-        expect(viewModel.dashboardScheduleList, false);
 
-        verifyInOrder([
-          settingsManagerMock.locale,
-          settingsManagerMock.themeMode,
-          settingsManagerMock.dashboard.displayScheduleAsList,
-        ]);
+        verifyInOrder([settingsManagerMock.locale, settingsManagerMock.themeMode]);
         verifyNoMoreInteractions(settingsManagerMock);
       });
     });

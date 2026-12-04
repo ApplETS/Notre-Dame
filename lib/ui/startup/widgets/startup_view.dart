@@ -1,9 +1,9 @@
 // Flutter imports:
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 // Package imports:
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked/stacked.dart';
 
 // Project imports:
@@ -41,7 +41,7 @@ class StartUpView extends StatelessWidget {
                     excludeFromSemantics: true,
                     width: 90,
                     height: 90,
-                    colorFilter: ColorFilter.mode(context.theme.appColors.loginAccent, BlendMode.srcIn),
+                    colorFilter: ColorFilter.mode(context.theme.appColors.splashScreenLogo, BlendMode.srcIn),
                   ),
                 ),
                 const SizedBox(height: 15),

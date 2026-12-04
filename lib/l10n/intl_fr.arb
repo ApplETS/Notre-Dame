@@ -46,6 +46,7 @@
   "close_button_text": "Fermer",
 
   "startup_viewmodel_acquire_token_fail": "Échec de la connexion après plusieurs tentatives. Veuillez réessayer.",
+  "login_viewmodel_acquire_token_fail": "Échec de la connexion à cause de l'annulation. Veuillez réessayer.",
 
   "title_schedule": "Horaire",
   "title_student": "Étudiant",
@@ -56,6 +57,7 @@
   "title_ets_mobile": "ÉTSMobile",
   
   "login_title": "Connexion",
+  "login_startup_title": "Veuillez vous authentifier pour continuer",
   "login_prompt_universal_code": "Code universel",
   "login_prompt_password": "Mot de passe",
   "login_action_sign_in": "Se connecter",
@@ -511,9 +513,6 @@
   "dark_theme": "Foncé",
   "light_theme": "Pâle",
   "system_theme": "Système",
-  "settings_dashboard_schedule_format": "Format du calendrier sur le dashboard\u00a0:",
-  "settings_dashboard_schedule_format_list": "Liste",
-  "settings_dashboard_schedule_format_calendar": "Calendrier",
 
   "flutter_license": "Flutter est la boîte à outils d'interface utilisateur de Google pour créer de superbes applications compilées en natif pour mobile, Web et bureau à partir d'une seule base de code. En savoir plus sur Flutter à ",
   "flutter_website": "https://flutter.dev",

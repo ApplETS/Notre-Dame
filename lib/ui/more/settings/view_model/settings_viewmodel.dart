@@ -1,7 +1,5 @@
-// Flutter imports:
-import 'package:flutter/material.dart';
-
 // Package imports:
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked/stacked.dart';
 
 // Project imports:
@@ -18,8 +16,6 @@ class SettingsViewModel extends BaseViewModel {
   Locale get locale => _settingsManager.locale;
 
   set locale(Locale value) => _settingsManager.locale = value;
-
-  bool get dashboardScheduleList => _settingsManager.dashboard.displayScheduleAsList;
 
   set dashboardScheduleList(bool value) => _settingsManager.dashboard.displayScheduleAsList = value;
 }

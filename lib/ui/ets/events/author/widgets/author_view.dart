@@ -1,9 +1,7 @@
-// Flutter imports:
-import 'package:flutter/material.dart';
-
 // Package imports:
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stacked/stacked.dart';
 
 // Project imports:
@@ -73,7 +71,7 @@ class _AuthorViewState extends State<AuthorView> {
                           firstPageProgressIndicatorBuilder: (context) => _buildSkeletonLoader(),
                           newPageProgressIndicatorBuilder: (context) => const NewsCardSkeleton(),
                           noMoreItemsIndicatorBuilder: (context) => _buildNoMoreNewsCard(),
-                          firstPageErrorIndicatorBuilder: (context) => _buildError(model.pagingController),
+                          firstPageErrorIndicatorBuilder: (context, error) => _buildError(model.pagingController),
                         ),
                         state: state,
                         fetchNextPage: fetchNextPage,
