@@ -37,7 +37,29 @@ class QuickLinkRepository {
   static const String remoteQuickLinksCacheKey = "remoteQuickLinksCache";
 
   /// Ids of the links bundled in versions of the app before Remote Config, see [applyUserPreferences].
-  static const Set<int> legacyQuickLinkIds = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21};
+  static const Set<int> legacyQuickLinkIds = {
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+  };
 
   /// Every link that can be displayed, in the order defined in Remote Config.
   ///
