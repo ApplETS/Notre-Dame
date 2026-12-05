@@ -6,7 +6,6 @@ import 'package:notredame/data/models/quick_link.dart';
 import 'package:notredame/data/models/quick_link_data.dart';
 import 'package:notredame/data/models/quick_link_icons.dart';
 import 'package:notredame/data/models/quick_link_remote_data.dart';
-import 'package:notredame/data/models/quick_links.dart';
 import 'package:notredame/data/services/analytics_service.dart';
 import 'package:notredame/data/services/cache_service.dart';
 import 'package:notredame/data/services/remote_config_service.dart';
@@ -37,15 +36,20 @@ class QuickLinkRepository {
   /// Last valid `quicklinks_values` received from Remote Config, used when Firebase is unavailable.
   static const String remoteQuickLinksCacheKey = "remoteQuickLinksCache";
 
+  /// Ids of the links bundled in versions of the app before Remote Config, see [applyUserPreferences].
+  static const Set<int> legacyQuickLinkIds = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21};
+
   /// Every link that can be displayed, in the order defined in Remote Config.
   ///
   /// Source priority:
   ///   1. Remote Config `quicklinks_values` (saved to cache when valid)
   ///   2. last valid value saved in cache
-  ///   3. links bundled in the app ([quickLinks])
+  ///
+  /// Nothing is bundled in the app: returns an empty list when both are unavailable
+  /// (only possible offline before the first successful fetch, since logging in requires a connection).
   Future<List<QuickLink>> getQuickLinks(AppIntl intl) async {
     final remoteData = await _getRemoteQuickLinkData();
-    if (remoteData == null) return getDefaultQuickLinks(intl);
+    if (remoteData == null) return [];
 
     final isFrench = intl.localeName.startsWith('fr');
     return remoteData
@@ -79,7 +83,7 @@ class QuickLinkRepository {
       final parsed = QuickLinkRemoteData.listFromJsonString(cachedValue);
       if (parsed.isNotEmpty) return parsed;
     } on Exception {
-      // Nothing cached yet (first launch offline) or corrupted cache: use the bundled links.
+      // Nothing cached yet (first launch offline) or corrupted cache.
     }
     return null;
   }
@@ -110,10 +114,6 @@ class QuickLinkRepository {
     await _cacheManager.update(hiddenQuickLinksCacheKey, jsonEncode(hiddenQuickLinks.map((e) => e.id).toList()));
   }
 
-  List<QuickLink> getDefaultQuickLinks(AppIntl intl) {
-    return quickLinks(intl);
-  }
-
   /// Apply the user's order and hidden links on top of [available].
   ///
   /// - links in [savedOrder] keep the user's order (links removed from Remote Config are dropped)
@@ -121,7 +121,8 @@ class QuickLinkRepository {
   /// - any other link is NEW: appended at the end of the visible list, so adding a link never resets the order
   ///
   /// [legacyKnownIds]: versions before Remote Config only saved the visible order. When [hiddenIds] was never
-  /// saved, every link of that old bundled list missing from [savedOrder] is considered hidden by the user.
+  /// saved, every link of that old bundled list ([legacyQuickLinkIds]) missing from [savedOrder] is considered
+  /// hidden by the user.
   static UserQuickLinks applyUserPreferences({
     required List<QuickLink> available,
     required List<QuickLinkData>? savedOrder,

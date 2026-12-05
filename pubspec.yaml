@@ -102,7 +102,6 @@ flutter:
   assets:
     - pubspec.yaml
     - assets/images/
-    - assets/images/quick_links/
     - assets/markdown/
     - assets/icons/
     - assets/animations/

@@ -43,6 +43,22 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
   );
 
   Widget _buildBody(BuildContext context, QuickLinksViewModel model) {
+    if (!model.isBusy && model.hasNoQuickLinks) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(AppIntl.of(context)!.error_no_internet_connection, textAlign: TextAlign.center),
+              const SizedBox(height: 8),
+              TextButton(onPressed: model.initialise, child: Text(AppIntl.of(context)!.retry)),
+            ],
+          ),
+        ),
+      );
+    }
+
     return GestureDetector(
       onTap: () {
         if (_editMode) {

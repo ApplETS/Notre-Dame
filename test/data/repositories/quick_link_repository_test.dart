@@ -9,7 +9,6 @@ import 'package:mockito/mockito.dart';
 // Project imports:
 import 'package:notredame/data/models/quick_link.dart';
 import 'package:notredame/data/models/quick_link_data.dart';
-import 'package:notredame/data/models/quick_links.dart';
 import 'package:notredame/data/repositories/quick_link_repository.dart';
 import 'package:notredame/data/services/analytics_service.dart';
 import 'package:notredame/data/services/cache_service.dart';
@@ -121,13 +120,13 @@ void main() {
         verifyNever(cacheManagerMock.update(QuickLinkRepository.remoteQuickLinksCacheKey, any));
       });
 
-      test("Falls back to the bundled links when nothing else is available.", () async {
+      test("Returns an empty list when Remote Config and the cache are both unavailable.", () async {
         RemoteConfigServiceMock.stubGetQuickLinksValues(remoteConfigServiceMock);
         CacheServiceMock.stubGetException(cacheManagerMock, QuickLinkRepository.remoteQuickLinksCacheKey);
 
         final results = await quickLinkRepository.getQuickLinks(intl);
 
-        expect(results.map((e) => e.id), quickLinks(intl).map((e) => e.id));
+        expect(results, isEmpty);
       });
     });
 

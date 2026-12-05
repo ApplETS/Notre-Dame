@@ -21,7 +21,10 @@ class QuickLinksViewModel extends FutureViewModel<List<QuickLink>> {
 
   QuickLinksViewModel(AppIntl intl) : _appIntl = intl;
 
-  /// Load the links (Remote Config / cache / bundled) and apply the user's order and hidden links.
+  /// True when no link could be loaded (offline and nothing cached yet).
+  bool get hasNoQuickLinks => quickLinkList.isEmpty && deletedQuickLinks.isEmpty;
+
+  /// Load the links (Remote Config / cache) and apply the user's order and hidden links.
   Future<UserQuickLinks> getUserQuickLinks() async {
     final available = await _quickLinkRepository.getQuickLinks(_appIntl);
 
@@ -43,7 +46,7 @@ class QuickLinksViewModel extends FutureViewModel<List<QuickLink>> {
       available: available,
       savedOrder: savedOrder,
       hiddenIds: hiddenIds,
-      legacyKnownIds: _quickLinkRepository.getDefaultQuickLinks(_appIntl).map((e) => e.id).toSet(),
+      legacyKnownIds: QuickLinkRepository.legacyQuickLinkIds,
     );
   }
 

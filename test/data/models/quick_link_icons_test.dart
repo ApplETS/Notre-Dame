@@ -33,13 +33,4 @@ void main() {
       expect(buildQuickLinkImage(), isA<FittedBox>());
     });
   });
-
-  group("quickLinkAssetImage - ", () {
-    test("loads the bundled svg tinted with the app color.", () {
-      final image = quickLinkAssetImage('ic_gus.svg');
-
-      expect(image, isA<SvgPicture>());
-      expect((image as SvgPicture).colorFilter, quickLinkColorFilter);
-    });
-  });
 }

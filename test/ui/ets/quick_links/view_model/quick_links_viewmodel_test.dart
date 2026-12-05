@@ -1,10 +1,10 @@
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Project imports:
 import 'package:notredame/data/models/quick_link.dart';
 import 'package:notredame/data/models/quick_link_data.dart';
-import 'package:notredame/data/models/quick_links.dart';
 import 'package:notredame/data/repositories/quick_link_repository.dart';
 import 'package:notredame/l10n/app_localizations.dart';
 import 'package:notredame/ui/ets/quick_links/view_model/quick_links_viewmodel.dart';
@@ -20,6 +20,7 @@ void main() {
   late AppIntl intl;
   late QuickLinkData quickLinkDataSample;
   late QuickLink quickLinkSample;
+  late QuickLink anotherQuickLink;
 
   group("QuickLinksViewModel - ", () {
     setUp(() async {
@@ -28,7 +29,8 @@ void main() {
       intl = await setupAppIntl();
 
       viewModel = QuickLinksViewModel(intl);
-      quickLinkSample = quickLinks(intl).first;
+      quickLinkSample = QuickLink(id: 2, name: 'MonÉTS', image: const SizedBox(), link: 'https://portail.etsmtl.ca');
+      anotherQuickLink = QuickLink(id: 21, name: 'BRP', image: const SizedBox(), link: 'https://www.etsmtl.ca');
       quickLinkDataSample = QuickLinkData(id: quickLinkSample.id, index: 0);
     });
 
@@ -38,7 +40,6 @@ void main() {
 
     group('getUserQuickLinks -', () {
       test('Should apply the saved order on the available links', () async {
-        final anotherQuickLink = quickLinks(intl).last;
         QuickLinkRepositoryMock.stubGetQuickLinks(
           quickLinkRepositoryMock,
           toReturn: [quickLinkSample, anotherQuickLink],
@@ -51,7 +52,6 @@ void main() {
           ],
         );
         QuickLinkRepositoryMock.stubGetHiddenQuickLinkIdsFromCache(quickLinkRepositoryMock);
-        QuickLinkRepositoryMock.stubGetDefaultQuickLinks(quickLinkRepositoryMock, toReturn: quickLinks(intl));
 
         final result = await viewModel.getUserQuickLinks();
 
@@ -63,7 +63,6 @@ void main() {
         QuickLinkRepositoryMock.stubGetQuickLinks(quickLinkRepositoryMock, toReturn: [quickLinkSample]);
         QuickLinkRepositoryMock.stubGetQuickLinkDataFromCacheException(quickLinkRepositoryMock);
         QuickLinkRepositoryMock.stubGetHiddenQuickLinkIdsFromCacheException(quickLinkRepositoryMock);
-        QuickLinkRepositoryMock.stubGetDefaultQuickLinks(quickLinkRepositoryMock, toReturn: quickLinks(intl));
 
         final result = await viewModel.getUserQuickLinks();
 
@@ -96,7 +95,6 @@ void main() {
 
     group('reorderQuickLinks -', () {
       test('Should reorder quick links and update cache', () async {
-        final anotherQuickLink = quickLinks(intl).last;
         viewModel.quickLinkList = [quickLinkSample, anotherQuickLink];
 
         await viewModel.reorderQuickLinks(0, 1);
@@ -110,11 +108,22 @@ void main() {
         QuickLinkRepositoryMock.stubGetQuickLinks(quickLinkRepositoryMock, toReturn: [quickLinkSample]);
         QuickLinkRepositoryMock.stubGetQuickLinkDataFromCache(quickLinkRepositoryMock, toReturn: [quickLinkDataSample]);
         QuickLinkRepositoryMock.stubGetHiddenQuickLinkIdsFromCache(quickLinkRepositoryMock);
-        QuickLinkRepositoryMock.stubGetDefaultQuickLinks(quickLinkRepositoryMock, toReturn: [quickLinkSample]);
 
         final result = await viewModel.futureToRun();
 
         expect(result, [quickLinkSample]);
+        expect(viewModel.hasNoQuickLinks, isFalse);
+      });
+
+      test('Should have no links when Remote Config and the cache are both unavailable', () async {
+        QuickLinkRepositoryMock.stubGetQuickLinks(quickLinkRepositoryMock);
+        QuickLinkRepositoryMock.stubGetQuickLinkDataFromCacheException(quickLinkRepositoryMock);
+        QuickLinkRepositoryMock.stubGetHiddenQuickLinkIdsFromCacheException(quickLinkRepositoryMock);
+
+        final result = await viewModel.futureToRun();
+
+        expect(result, isEmpty);
+        expect(viewModel.hasNoQuickLinks, isTrue);
       });
     });
   });

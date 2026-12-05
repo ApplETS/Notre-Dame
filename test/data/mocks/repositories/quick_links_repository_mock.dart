@@ -44,11 +44,6 @@ class QuickLinkRepositoryMock extends MockQuickLinkRepository {
     ).thenAnswer((_) => Future.delayed(const Duration(milliseconds: 50)).then((value) => throw toThrow));
   }
 
-  /// Stub the function [getDefaultQuickLinks] of [mock] when called will return [toReturn].
-  static void stubGetDefaultQuickLinks(QuickLinkRepositoryMock mock, {List<QuickLink> toReturn = const []}) {
-    when(mock.getDefaultQuickLinks(any)).thenAnswer((_) => toReturn);
-  }
-
   /// Stub the function [updateQuickLinkDataToCache] of [mock] when called will complete without errors.
   static void stubUpdateQuickLinkDataToCache(QuickLinkRepositoryMock mock) {
     when(mock.updateQuickLinkDataToCache(any)).thenAnswer((_) async => {});

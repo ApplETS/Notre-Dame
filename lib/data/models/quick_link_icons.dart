@@ -5,19 +5,12 @@ import 'package:material_ui/material_ui.dart';
 // Project imports:
 import 'package:notredame/ui/core/themes/app_palette.dart';
 
-/// Every quick link icon is a monochrome SVG tinted with [AppPalette.etsLightRed],
-/// so the color stays controlled by the app (not by the SVG markup in Remote Config).
+/// Every quick link icon is a monochrome SVG received in Remote Config, tinted with [AppPalette.etsLightRed]
+/// so the color stays controlled by the app (not by the SVG markup).
 const ColorFilter quickLinkColorFilter = ColorFilter.mode(AppPalette.etsLightRed, BlendMode.srcIn);
 
 /// Icon displayed when a link has no usable svg (missing or broken svg).
 Widget quickLinkPlaceholderIcon() => const FittedBox(child: Icon(Icons.link, color: AppPalette.etsLightRed));
-
-/// Build the image of a quick link bundled in the app (`assets/images/quick_links/`).
-Widget quickLinkAssetImage(String assetName) => SvgPicture.asset(
-  'assets/images/quick_links/$assetName',
-  colorFilter: quickLinkColorFilter,
-  errorBuilder: (context, error, stackTrace) => quickLinkPlaceholderIcon(),
-);
 
 /// Build the image of a quick link from the raw SVG received in Remote Config, or the placeholder.
 Widget buildQuickLinkImage({String? svg}) {
