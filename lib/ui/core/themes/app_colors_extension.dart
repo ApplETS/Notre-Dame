@@ -33,6 +33,7 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     required this.splashScreenLogo,
     required this.inputError,
     required this.mapLegend,
+    required this.quickLinksIcon,
   });
 
   final Color appBar;
@@ -65,6 +66,7 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
   final Color splashScreenLogo;
   final Color inputError;
   final Color mapLegend;
+  final Color quickLinksIcon;
 
   @override
   ThemeExtension<AppColorsExtension> copyWith({
@@ -98,6 +100,7 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     Color? splashScreenLogo,
     Color? inputError,
     Color? mapLegend,
+    Color? quickLinksIcon,
   }) {
     return AppColorsExtension(
       appBar: appBar ?? this.appBar,
@@ -130,6 +133,7 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       splashScreenLogo: splashScreenLogo ?? this.splashScreenLogo,
       inputError: inputError ?? this.inputError,
       mapLegend: mapLegend ?? this.mapLegend,
+      quickLinksIcon: quickLinksIcon ?? this.quickLinksIcon,
     );
   }
 
@@ -172,6 +176,7 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       splashScreenLogo: _lerp(splashScreenLogo, other.splashScreenLogo, t),
       inputError: _lerp(inputError, other.inputError, t),
       mapLegend: _lerp(mapLegend, other.mapLegend, t),
+      quickLinksIcon: _lerp(quickLinksIcon, other.quickLinksIcon, t),
     );
   }
 }
