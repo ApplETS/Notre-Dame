@@ -120,6 +120,14 @@ class _MoreViewState extends State<MoreView> {
                   },
                 ),
               ListTile(
+                title: Text(AppIntl.of(context)!.ets_security_title),
+                leading: const Icon(Icons.shield_outlined),
+                onTap: () {
+                  _analyticsService.logEvent(tag, "Security clicked");
+                  model.navigationService.pushNamed(RouterPaths.security);
+                },
+              ),
+              ListTile(
                 title: Text(AppIntl.of(context)!.more_map),
                 leading: const Icon(Icons.map),
                 onTap: () {

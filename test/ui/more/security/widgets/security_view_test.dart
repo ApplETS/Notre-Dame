@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 // Project imports:
 import 'package:notredame/data/models/emergency_procedures.dart';
 import 'package:notredame/l10n/app_localizations.dart';
-import 'package:notredame/ui/ets/quick_links/security_info/widgets/security_view.dart';
-import '../../../../../helpers.dart';
+import 'package:notredame/ui/more/security/widgets/security_view.dart';
+import '../../../../helpers.dart';
 
 void main() {
   late AppIntl intl;

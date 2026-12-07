@@ -1,3 +1,6 @@
+// Dart imports:
+import 'dart:math';
+
 // Package imports:
 import 'package:material_ui/material_ui.dart';
 import 'package:reorderable_grid_view/reorderable_grid_view.dart';
@@ -58,7 +61,7 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
             child: _buildReorderableGridView(model, model.quickLinkList, _buildDeleteButton, blockReorder: false),
           ),
           if (_editMode && model.deletedQuickLinks.isNotEmpty) ...[
-            const Divider(thickness: 2, indent: 10, endIndent: 10),
+            const Divider(thickness: 2.0, indent: 10.0, endIndent: 10.0),
             Expanded(
               child: _buildReorderableGridView(model, model.deletedQuickLinks, _buildAddButton, blockReorder: true),
             ),
@@ -77,10 +80,10 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
     final double screenWidth = MediaQuery.of(context).size.width;
     int crossAxisCount;
 
-    if (screenWidth > 310 && screenWidth < 440) {
+    if (screenWidth > 310.0 && screenWidth < 440.0) {
       crossAxisCount = 3;
     } else {
-      crossAxisCount = (screenWidth / 110).floor().clamp(1, double.infinity).toInt();
+      crossAxisCount = max((screenWidth / 110.0).floor(), 1);
     }
 
     return ReorderableGridView.count(
@@ -122,13 +125,12 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
       child: AnimatedBuilder(
         animation: _animation,
         builder: (BuildContext context, Widget? child) {
-          return Transform.rotate(angle: _editMode ? _animation.value : 0, child: child);
+          return Transform.rotate(angle: _editMode ? _animation.value : 0.0, child: child);
         },
         child: Stack(
           children: [
             WebLinkCard(quickLinks[index]),
-            if (_editMode && quickLinks[index].id != 1) // Don't show delete button for Security QuickLink
-              Positioned(top: 0, left: 0, child: buildButtonFunction(model, index)),
+            if (_editMode) Positioned(top: 0.0, left: 0.0, child: buildButtonFunction(model, index)),
           ],
         ),
       ),
@@ -136,31 +138,34 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
   }
 
   Container _buildDeleteButton(QuickLinksViewModel model, int index) {
-    return Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(color: AppPalette.grey.darkGrey, shape: BoxShape.circle),
-      child: IconButton(
-        padding: EdgeInsets.zero,
-        icon: Icon(Icons.close, color: AppPalette.grey.white, size: 16),
-        tooltip: AppIntl.of(context)!.ets_hide_quick_link(model.quickLinkList[index].name),
-        onPressed: () {
-          setState(() {
-            model.deleteQuickLink(index);
-          });
-        },
-      ),
-    );
+    if (model.quickLinkList.length > 1) {
+      return Container(
+        width: 32.0,
+        height: 32.0,
+        decoration: BoxDecoration(color: AppPalette.grey.darkGrey, shape: BoxShape.circle),
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          icon: Icon(Icons.close, color: AppPalette.grey.white, size: 16.0),
+          tooltip: AppIntl.of(context)!.ets_hide_quick_link(model.quickLinkList[index].name),
+          onPressed: () {
+            setState(() {
+              model.deleteQuickLink(index);
+            });
+          },
+        ),
+      );
+    }
+    return Container();
   }
 
   Container _buildAddButton(QuickLinksViewModel model, int index) {
     return Container(
-      width: 32,
-      height: 32,
+      width: 32.0,
+      height: 32.0,
       decoration: BoxDecoration(color: context.theme.appColors.positive, shape: BoxShape.circle),
       child: IconButton(
         padding: EdgeInsets.zero,
-        icon: Icon(Icons.add, color: AppPalette.grey.white, size: 20),
+        icon: Icon(Icons.add, color: AppPalette.grey.white, size: 20.0),
         tooltip: AppIntl.of(context)!.ets_add_quick_link(model.deletedQuickLinks[index].name),
         onPressed: () {
           setState(() {
