@@ -24,7 +24,10 @@ class _ETSViewState extends State<ETSView> {
   @override
   Widget build(BuildContext context) {
     if (!_remoteConfigService.helloFeatureToggle) {
-      return BaseScaffold(appBar: _buildAppBar(context), body: const QuickLinksView());
+      return BaseScaffold(
+        appBar: _buildAppBar(context),
+        body: const SafeArea(top: false, bottom: false, child: QuickLinksView()),
+      );
     }
 
     final List<String> tabs = [AppIntl.of(context)!.news_title, AppIntl.of(context)!.useful_link_title];
