@@ -63,9 +63,7 @@ class WebLinkCard extends StatelessWidget {
                           stepGranularity: 1,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: headerColor.computeLuminance() > 0.5
-                                ? AppPalette.grey.black
-                                : AppPalette.grey.white,
+                            color: headerColor.computeLuminance() > 0.5 ? AppPalette.grey.black : AppPalette.grey.white,
                             fontSize: _titleFontSize,
                             fontWeight: FontWeight.w700,
                           ),
