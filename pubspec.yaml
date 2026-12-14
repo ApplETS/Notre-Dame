@@ -20,7 +20,7 @@ dependencies:
 
   # Architecture
   get_it: ^8.2.0
-  provider: ^6.1.5+1
+  provider: ^6.1.6
   stacked: ^3.5.0
 
   # Firebase
