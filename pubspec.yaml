@@ -5,7 +5,7 @@ description: The 5th generation of ÉTSMobile, the main gateway between the Éco
 # pub.dev using `pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 5.2.0
+version: 5.2.1
 
 environment:
   sdk: '>=3.9.0 <4.0.0'
@@ -20,7 +20,7 @@ dependencies:
 
   # Architecture
   get_it: ^8.2.0
-  provider: ^6.1.5+1
+  provider: ^6.1.6
   stacked: ^3.5.0
 
   # Firebase
