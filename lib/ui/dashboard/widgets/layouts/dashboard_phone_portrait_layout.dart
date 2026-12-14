@@ -53,7 +53,7 @@ class DashboardPhonePortraitLayout extends StatelessWidget {
 
     // Viewport is too small to display without scrolling
     if (height > viewportHeight) {
-      // We remove 1/3 of card row height in the top padding leave more space for the content
+      // We remove 1/3 of card row height in the top padding to leave more space for the content
       titleTopPadding = max(0.0, titleTopPadding - cardsRowHeight * (1 / 3));
       height = max(viewportHeight, topPadding + titleTopPadding + messageHeight + _minContentHeight + bottomPadding);
     }

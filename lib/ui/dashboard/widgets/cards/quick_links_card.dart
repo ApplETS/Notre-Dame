@@ -51,7 +51,12 @@ class QuickLinksCard extends StatelessWidget {
 
               return carousel
                   ? _QuickLinksCarousel(links: model.quickLinkList, linksPerPage: linksPerRow)
-                  : _grid(model.quickLinkList, linksPerRow, context.theme.appColors.backgroundAlt);
+                  : _grid(
+                      model.quickLinkList,
+                      linksPerRow,
+                      context.theme.appColors.backgroundAlt,
+                      context.theme.appColors.dashboardChildCard,
+                    );
             },
           ),
         ),
@@ -59,14 +64,17 @@ class QuickLinksCard extends StatelessWidget {
     );
   }
 
-  Widget _grid(List<QuickLink> links, int crossAxisCount, Color backgroundColor) {
+  Widget _grid(List<QuickLink> links, int crossAxisCount, Color backgroundColor, Color headerColor) {
     return GridView.count(
       padding: const EdgeInsets.all(_padding),
       mainAxisSpacing: _tileSpacing,
       crossAxisSpacing: _tileSpacing,
       crossAxisCount: crossAxisCount,
       children: links
-          .map((link) => WebLinkCard(link, key: ValueKey(link.id), backgroundColor: backgroundColor))
+          .map(
+            (link) =>
+                WebLinkCard(link, key: ValueKey(link.id), backgroundColor: backgroundColor, headerColor: headerColor),
+          )
           .toList(),
     );
   }
@@ -186,7 +194,12 @@ class _QuickLinksCarouselState extends State<_QuickLinksCarousel> with WidgetsBi
       children: [
         ...pageLinks.map(
           (link) => Expanded(
-            child: WebLinkCard(link, key: ValueKey(link.id), backgroundColor: context.theme.appColors.backgroundAlt),
+            child: WebLinkCard(
+              link,
+              key: ValueKey(link.id),
+              backgroundColor: context.theme.appColors.backgroundAlt,
+              headerColor: context.theme.appColors.dashboardChildCard,
+            ),
           ),
         ),
         // Keep tiles the same width on the last, partially filled page.

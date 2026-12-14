@@ -80,6 +80,7 @@ class AppTheme with ChangeNotifier {
     splashScreenLogo: AppPalette.grey.white,
     inputError: Colors.amberAccent,
     mapLegend: const Color(0xfffffdfd),
+    quickLinksIcon: AppPalette.grey.black.withValues(alpha: 0.80),
   );
 
   static final dark = () {
@@ -140,6 +141,7 @@ class AppTheme with ChangeNotifier {
     splashScreenLogo: AppPalette.etsLightRed,
     inputError: Colors.redAccent,
     mapLegend: const Color(0xff121212),
+    quickLinksIcon: AppPalette.grey.white.withValues(alpha: 0.85),
   );
 }
 
