@@ -59,7 +59,7 @@ dependencies:
 
   # Network
   http: ^1.6.0
-  flutter_cache_manager: ^3.5.0
+  flutter_cache_manager: ^3.6.0
   msal_auth: ^3.5.3
   dio: ^5.11.1
   synchronized: ^3.6.1+1
