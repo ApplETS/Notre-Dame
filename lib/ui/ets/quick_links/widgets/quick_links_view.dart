@@ -1,6 +1,7 @@
 // Package imports:
 import 'package:material_ui/material_ui.dart';
 import 'package:reorderable_grid_view/reorderable_grid_view.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:stacked/stacked.dart';
 
 // Project imports:
@@ -38,11 +39,40 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) => ViewModelBuilder<QuickLinksViewModel>.reactive(
-    viewModelBuilder: () => QuickLinksViewModel(AppIntl.of(context)!),
+    viewModelBuilder: () => QuickLinksViewModel(),
     builder: (context, model, child) => Scaffold(body: _buildBody(context, model)),
   );
 
   Widget _buildBody(BuildContext context, QuickLinksViewModel model) {
+    if (model.showSkeleton) {
+      final fakeLinks = List.generate(
+        9,
+        (index) => QuickLink(
+          id: -index - 1,
+          name: 'Loading',
+          image: const FittedBox(child: Icon(Icons.link)),
+          link: '',
+        ),
+      );
+      return Skeletonizer(child: _buildReorderableGridView(model, fakeLinks, _buildDeleteButton, blockReorder: true));
+    }
+
+    if (!model.isBusy && model.hasNoQuickLinks) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(AppIntl.of(context)!.error_no_internet_connection, textAlign: TextAlign.center),
+              const SizedBox(height: 8),
+              TextButton(onPressed: model.initialise, child: Text(AppIntl.of(context)!.retry)),
+            ],
+          ),
+        ),
+      );
+    }
+
     return GestureDetector(
       onTap: () {
         if (_editMode) {
@@ -127,8 +157,7 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
         child: Stack(
           children: [
             WebLinkCard(quickLinks[index]),
-            if (_editMode && quickLinks[index].id != 1) // Don't show delete button for Security QuickLink
-              Positioned(top: 0, left: 0, child: buildButtonFunction(model, index)),
+            if (_editMode) Positioned(top: 0, left: 0, child: buildButtonFunction(model, index)),
           ],
         ),
       ),
