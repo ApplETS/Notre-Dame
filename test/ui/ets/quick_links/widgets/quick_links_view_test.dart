@@ -82,12 +82,12 @@ void main() {
         await tester.pumpWidget(localizedWidget(child: const QuickLinksView(), useScaffold: false));
         await tester.pump();
 
-        expect(find.byType(Skeletonizer), findsOneWidget);
+        expect(find.byWidgetPredicate((widget) => widget is Skeletonizer), findsOneWidget);
 
         remote.complete(links);
         await tester.pumpAndSettle();
 
-        expect(find.byType(Skeletonizer), findsNothing);
+        expect(find.byWidgetPredicate((widget) => widget is Skeletonizer), findsNothing);
         expect(find.byType(WebLinkCard, skipOffstage: false), findsNWidgets(links.length));
       });
 
@@ -99,7 +99,7 @@ void main() {
         await tester.pumpWidget(localizedWidget(child: const QuickLinksView(), useScaffold: false));
         await tester.pump(const Duration(milliseconds: 200));
 
-        expect(find.byType(Skeletonizer), findsNothing);
+        expect(find.byWidgetPredicate((widget) => widget is Skeletonizer), findsNothing);
         expect(find.byType(WebLinkCard, skipOffstage: false), findsNWidgets(links.length));
 
         remote.complete(links);

@@ -38,6 +38,6 @@ class RemoteConfigServiceMock extends MockRemoteConfigService {
   }
 
   static void stubGetQuickLinksValues(RemoteConfigServiceMock mock, {String toReturn = ""}) {
-    when(mock.quickLinksValues).thenReturn(toReturn);
+    when(mock.quickLinksValues).thenAnswer((_) async => toReturn);
   }
 }
