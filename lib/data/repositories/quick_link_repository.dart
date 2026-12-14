@@ -6,10 +6,10 @@ import 'package:notredame/data/models/quick_link.dart';
 import 'package:notredame/data/models/quick_link_data.dart';
 import 'package:notredame/data/models/quick_link_icons.dart';
 import 'package:notredame/data/models/quick_link_remote_data.dart';
+import 'package:notredame/data/repositories/settings_repository.dart';
 import 'package:notredame/data/services/analytics_service.dart';
 import 'package:notredame/data/services/cache_service.dart';
 import 'package:notredame/data/services/remote_config_service.dart';
-import 'package:notredame/l10n/app_localizations.dart';
 import 'package:notredame/locator.dart';
 
 /// Result of merging the available links with what the user customized.
@@ -26,6 +26,7 @@ class QuickLinkRepository {
   final CacheService _cacheManager = locator<CacheService>();
   final RemoteConfigService _remoteConfigService = locator<RemoteConfigService>();
   final AnalyticsService _analyticsService = locator<AnalyticsService>();
+  final SettingsRepository _settingsRepository = locator<SettingsRepository>();
 
   /// Order of the visible links chosen by the user ([QuickLinkData] list).
   static const String quickLinksCacheKey = "quickLinksCache";
@@ -37,7 +38,37 @@ class QuickLinkRepository {
   static const String remoteQuickLinksCacheKey = "remoteQuickLinksCache";
 
   /// Ids of the links bundled in versions of the app before Remote Config, see [applyUserPreferences].
-  static const Set<int> legacyQuickLinkIds = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21};
+  static const Set<int> legacyQuickLinkIds = {
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+  };
+
+  /// Links saved from the last valid Remote Config value, without waiting on the network.
+  ///
+  /// Returns null when nothing was cached yet, so the UI knows it has to wait (skeleton) for [getQuickLinks].
+  Future<List<QuickLink>?> getCachedQuickLinks() async {
+    final cachedData = await _getCachedQuickLinkData();
+    return cachedData == null ? null : _toQuickLinks(cachedData);
+  }
 
   /// Every link that can be displayed, in the order defined in Remote Config.
   ///
@@ -47,37 +78,42 @@ class QuickLinkRepository {
   ///
   /// Nothing is bundled in the app: returns an empty list when both are unavailable
   /// (only possible offline before the first successful fetch, since logging in requires a connection).
-  Future<List<QuickLink>> getQuickLinks(AppIntl intl) async {
-    final remoteData = await _getRemoteQuickLinkData();
-    if (remoteData == null) return [];
+  Future<List<QuickLink>> getQuickLinks() async {
+    final data = await _getRemoteQuickLinkData() ?? await _getCachedQuickLinkData();
+    return data == null ? [] : _toQuickLinks(data);
+  }
 
-    final isFrench = intl.localeName.startsWith('fr');
-    return remoteData
+  List<QuickLink> _toQuickLinks(List<QuickLinkRemoteData> data) {
+    final isFrench = _settingsRepository.locale.languageCode == 'fr';
+    return data
         .map(
-          (data) => QuickLink(
-            id: data.id,
-            name: isFrench ? data.nameFr : data.nameEn,
-            image: buildQuickLinkImage(svg: data.svg),
-            link: data.link,
+          (link) => QuickLink(
+            id: link.id,
+            name: isFrench ? link.nameFr : link.nameEn,
+            image: buildQuickLinkImage(svg: link.svg),
+            link: link.link,
           ),
         )
         .toList();
   }
 
   Future<List<QuickLinkRemoteData>?> _getRemoteQuickLinkData() async {
-    final remoteValue = _remoteConfigService.quickLinksValues;
-    if (remoteValue.isNotEmpty) {
-      try {
-        final parsed = QuickLinkRemoteData.listFromJsonString(remoteValue);
-        if (parsed.isNotEmpty) {
-          await _cacheManager.update(remoteQuickLinksCacheKey, remoteValue);
-          return parsed;
-        }
-      } on Exception catch (e) {
-        _analyticsService.logError(tag, "Invalid quicklinks_values from Remote Config: $e", e);
-      }
-    }
+    final remoteValue = await _remoteConfigService.quickLinksValues;
+    if (remoteValue.isEmpty) return null;
 
+    try {
+      final parsed = QuickLinkRemoteData.listFromJsonString(remoteValue);
+      if (parsed.isNotEmpty) {
+        await _cacheManager.update(remoteQuickLinksCacheKey, remoteValue);
+        return parsed;
+      }
+    } on Exception catch (e) {
+      _analyticsService.logError(tag, "Invalid quicklinks_values from Remote Config: $e", e);
+    }
+    return null;
+  }
+
+  Future<List<QuickLinkRemoteData>?> _getCachedQuickLinkData() async {
     try {
       final cachedValue = await _cacheManager.get(remoteQuickLinksCacheKey);
       final parsed = QuickLinkRemoteData.listFromJsonString(cachedValue);

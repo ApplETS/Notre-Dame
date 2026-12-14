@@ -13,7 +13,12 @@ import 'quick_links_repository_mock.mocks.dart';
 class QuickLinkRepositoryMock extends MockQuickLinkRepository {
   /// Stub the function [getQuickLinks] of [mock] when called will return [toReturn].
   static void stubGetQuickLinks(QuickLinkRepositoryMock mock, {List<QuickLink> toReturn = const []}) {
-    when(mock.getQuickLinks(any)).thenAnswer((_) async => toReturn);
+    when(mock.getQuickLinks()).thenAnswer((_) async => toReturn);
+  }
+
+  /// Stub the function [getCachedQuickLinks] of [mock] when called will return [toReturn] (null = nothing cached).
+  static void stubGetCachedQuickLinks(QuickLinkRepositoryMock mock, {List<QuickLink>? toReturn}) {
+    when(mock.getCachedQuickLinks()).thenAnswer((_) async => toReturn);
   }
 
   /// Stub the function [getHiddenQuickLinkIdsFromCache] of [mock] when called will return [toReturn].

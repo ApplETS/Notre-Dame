@@ -115,10 +115,9 @@ class RemoteConfigService {
     return _remoteConfig.getString(_helloWebsiteUrl);
   }
 
-  /// Raw JSON of the quick links. Returns the last activated value right away
-  /// (empty string if never fetched) and refreshes in the background, so the UI never waits on the network.
-  String get quickLinksValues {
-    fetch();
+  /// Raw JSON of the quick links (empty string if never fetched).
+  Future<String> get quickLinksValues async {
+    await fetch();
     return _remoteConfig.getString(_quickLinksValues);
   }
 

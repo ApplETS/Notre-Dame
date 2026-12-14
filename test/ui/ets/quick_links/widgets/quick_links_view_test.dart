@@ -1,6 +1,11 @@
+// Dart imports:
+import 'dart:async';
+
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mockito/mockito.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 // Project imports:
 import 'package:notredame/data/models/quick_link.dart';
@@ -34,6 +39,7 @@ void main() {
       setupNetworkingServiceMock();
       setupLaunchUrlServiceMock();
       quickLinkRepositoryMock = setupQuickLinkRepositoryMock();
+      QuickLinkRepositoryMock.stubGetCachedQuickLinks(quickLinkRepositoryMock);
 
       QuickLinkRepositoryMock.stubGetQuickLinkDataFromCacheException(quickLinkRepositoryMock);
       QuickLinkRepositoryMock.stubGetHiddenQuickLinkIdsFromCacheException(quickLinkRepositoryMock);
@@ -67,6 +73,37 @@ void main() {
         expect(find.byType(WebLinkCard, skipOffstage: false), findsNothing);
         expect(find.text(intl.error_no_internet_connection), findsOneWidget);
         expect(find.text(intl.retry), findsOneWidget);
+      });
+
+      testWidgets('shows a skeleton during the first load (nothing cached)', (WidgetTester tester) async {
+        final remote = Completer<List<QuickLink>>();
+        when(quickLinkRepositoryMock.getQuickLinks()).thenAnswer((_) => remote.future);
+
+        await tester.pumpWidget(localizedWidget(child: const QuickLinksView(), useScaffold: false));
+        await tester.pump();
+
+        expect(find.byType(Skeletonizer), findsOneWidget);
+
+        remote.complete(links);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(Skeletonizer), findsNothing);
+        expect(find.byType(WebLinkCard, skipOffstage: false), findsNWidgets(links.length));
+      });
+
+      testWidgets('shows the cached links without a skeleton while refreshing', (WidgetTester tester) async {
+        final remote = Completer<List<QuickLink>>();
+        QuickLinkRepositoryMock.stubGetCachedQuickLinks(quickLinkRepositoryMock, toReturn: links);
+        when(quickLinkRepositoryMock.getQuickLinks()).thenAnswer((_) => remote.future);
+
+        await tester.pumpWidget(localizedWidget(child: const QuickLinksView(), useScaffold: false));
+        await tester.pump(const Duration(milliseconds: 200));
+
+        expect(find.byType(Skeletonizer), findsNothing);
+        expect(find.byType(WebLinkCard, skipOffstage: false), findsNWidgets(links.length));
+
+        remote.complete(links);
+        await tester.pumpAndSettle();
       });
     });
   });

@@ -1,6 +1,7 @@
 // Package imports:
 import 'package:material_ui/material_ui.dart';
 import 'package:reorderable_grid_view/reorderable_grid_view.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:stacked/stacked.dart';
 
 // Project imports:
@@ -38,11 +39,24 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) => ViewModelBuilder<QuickLinksViewModel>.reactive(
-    viewModelBuilder: () => QuickLinksViewModel(AppIntl.of(context)!),
+    viewModelBuilder: () => QuickLinksViewModel(),
     builder: (context, model, child) => Scaffold(body: _buildBody(context, model)),
   );
 
   Widget _buildBody(BuildContext context, QuickLinksViewModel model) {
+    if (model.showSkeleton) {
+      final fakeLinks = List.generate(
+        9,
+        (index) => QuickLink(
+          id: -index - 1,
+          name: 'Loading',
+          image: const FittedBox(child: Icon(Icons.link)),
+          link: '',
+        ),
+      );
+      return Skeletonizer(child: _buildReorderableGridView(model, fakeLinks, _buildDeleteButton, blockReorder: true));
+    }
+
     if (!model.isBusy && model.hasNoQuickLinks) {
       return Center(
         child: Padding(

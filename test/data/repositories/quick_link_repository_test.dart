@@ -10,18 +10,19 @@ import 'package:mockito/mockito.dart';
 import 'package:notredame/data/models/quick_link.dart';
 import 'package:notredame/data/models/quick_link_data.dart';
 import 'package:notredame/data/repositories/quick_link_repository.dart';
+import 'package:notredame/data/repositories/settings_repository.dart';
 import 'package:notredame/data/services/analytics_service.dart';
 import 'package:notredame/data/services/cache_service.dart';
 import 'package:notredame/data/services/remote_config_service.dart';
-import 'package:notredame/l10n/app_localizations.dart';
 import '../../helpers.dart';
+import '../mocks/repositories/settings_repository_mock.dart';
 import '../mocks/services/cache_service_mock.dart';
 import '../mocks/services/remote_config_service_mock.dart';
 
 void main() {
   late CacheServiceMock cacheManagerMock;
   late RemoteConfigServiceMock remoteConfigServiceMock;
-  late AppIntl intl;
+  late SettingsRepositoryMock settingsRepositoryMock;
 
   late QuickLinkRepository quickLinkRepository;
 
@@ -31,7 +32,8 @@ void main() {
       cacheManagerMock = setupCacheManagerMock();
       remoteConfigServiceMock = setupRemoteConfigServiceMock();
       setupAnalyticsServiceMock();
-      intl = await setupAppIntl();
+      settingsRepositoryMock = setupSettingsRepositoryMock();
+      SettingsRepositoryMock.stubLocale(settingsRepositoryMock);
 
       quickLinkRepository = QuickLinkRepository();
     });
@@ -41,6 +43,7 @@ void main() {
       unregister<CacheService>();
       unregister<RemoteConfigService>();
       unregister<AnalyticsService>();
+      unregister<SettingsRepository>();
     });
 
     group("getQuickLinkDataFromCache - ", () {
@@ -94,7 +97,7 @@ void main() {
       test("Uses Remote Config when valid and saves it to cache.", () async {
         RemoteConfigServiceMock.stubGetQuickLinksValues(remoteConfigServiceMock, toReturn: remoteJson);
 
-        final results = await quickLinkRepository.getQuickLinks(intl);
+        final results = await quickLinkRepository.getQuickLinks();
 
         expect(results.map((e) => e.id), [3, 42]);
         expect(results[1].link, "https://etsmtl.ca");
@@ -105,7 +108,7 @@ void main() {
         RemoteConfigServiceMock.stubGetQuickLinksValues(remoteConfigServiceMock);
         CacheServiceMock.stubGet(cacheManagerMock, QuickLinkRepository.remoteQuickLinksCacheKey, remoteJson);
 
-        final results = await quickLinkRepository.getQuickLinks(intl);
+        final results = await quickLinkRepository.getQuickLinks();
 
         expect(results.map((e) => e.id), [3, 42]);
       });
@@ -114,7 +117,7 @@ void main() {
         RemoteConfigServiceMock.stubGetQuickLinksValues(remoteConfigServiceMock, toReturn: "[{not json");
         CacheServiceMock.stubGet(cacheManagerMock, QuickLinkRepository.remoteQuickLinksCacheKey, remoteJson);
 
-        final results = await quickLinkRepository.getQuickLinks(intl);
+        final results = await quickLinkRepository.getQuickLinks();
 
         expect(results.map((e) => e.id), [3, 42]);
         verifyNever(cacheManagerMock.update(QuickLinkRepository.remoteQuickLinksCacheKey, any));
@@ -124,9 +127,45 @@ void main() {
         RemoteConfigServiceMock.stubGetQuickLinksValues(remoteConfigServiceMock);
         CacheServiceMock.stubGetException(cacheManagerMock, QuickLinkRepository.remoteQuickLinksCacheKey);
 
-        final results = await quickLinkRepository.getQuickLinks(intl);
+        final results = await quickLinkRepository.getQuickLinks();
 
         expect(results, isEmpty);
+      });
+
+      test("Uses the French names when the app is in French.", () async {
+        RemoteConfigServiceMock.stubGetQuickLinksValues(remoteConfigServiceMock, toReturn: remoteJson);
+
+        final results = await quickLinkRepository.getQuickLinks();
+
+        expect(results[1].name, "Nouveau");
+      });
+
+      test("Uses the English names when the app is in English.", () async {
+        SettingsRepositoryMock.stubLocale(settingsRepositoryMock, toReturn: const Locale('en'));
+        RemoteConfigServiceMock.stubGetQuickLinksValues(remoteConfigServiceMock, toReturn: remoteJson);
+
+        final results = await quickLinkRepository.getQuickLinks();
+
+        expect(results[1].name, "New");
+      });
+    });
+
+    group("getCachedQuickLinks - ", () {
+      const cachedJson = '[{"id":7,"nameFr":"Horaire","nameEn":"Schedule","link":"https://etsmtl.ca"}]';
+
+      test("Returns the cached links without calling Remote Config.", () async {
+        CacheServiceMock.stubGet(cacheManagerMock, QuickLinkRepository.remoteQuickLinksCacheKey, cachedJson);
+
+        final results = await quickLinkRepository.getCachedQuickLinks();
+
+        expect(results!.map((e) => e.id), [7]);
+        verifyNever(remoteConfigServiceMock.quickLinksValues);
+      });
+
+      test("Returns null when nothing is cached.", () async {
+        CacheServiceMock.stubGetException(cacheManagerMock, QuickLinkRepository.remoteQuickLinksCacheKey);
+
+        expect(await quickLinkRepository.getCachedQuickLinks(), isNull);
       });
     });
 
