@@ -48,10 +48,9 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
       final fakeLinks = List.generate(
         9,
         (index) => QuickLink(
-          id: -index - 1,
           name: 'Loading',
           image: const FittedBox(child: Icon(Icons.link)),
-          link: '',
+          link: 'loading-$index',
         ),
       );
       return Skeletonizer(child: _buildReorderableGridView(model, fakeLinks, _buildDeleteButton, blockReorder: true));
@@ -122,7 +121,7 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
       dragWidgetBuilder: (index, widget) => _buildGridChild(model, index, quickLinks, buildButtonFunction),
       children: List.generate(quickLinks.length, (index) {
         return KeyedSubtree(
-          key: ValueKey(quickLinks[index].id),
+          key: ValueKey(quickLinks[index].link),
           child: _buildGridChild(model, index, quickLinks, buildButtonFunction),
         );
       }),

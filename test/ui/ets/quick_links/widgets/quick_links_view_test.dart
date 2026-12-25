@@ -26,9 +26,9 @@ void main() {
   late QuickLinkRepositoryMock quickLinkRepositoryMock;
 
   final links = [
-    QuickLink(id: 2, name: 'MonÉTS', image: const SizedBox(), link: 'https://portail.etsmtl.ca'),
-    QuickLink(id: 3, name: 'Bibliotech', image: const SizedBox(), link: 'https://www.etsmtl.ca/Bibliotheque'),
-    QuickLink(id: 21, name: 'BRP', image: const SizedBox(), link: 'https://www.etsmtl.ca'),
+    QuickLink(name: 'MonÉTS', image: const SizedBox(), link: 'https://portail.etsmtl.ca'),
+    QuickLink(name: 'Bibliotech', image: const SizedBox(), link: 'https://www.etsmtl.ca/Bibliotheque'),
+    QuickLink(name: 'BRP', image: const SizedBox(), link: 'https://www.etsmtl.ca'),
   ];
 
   group('QuickLinksView - ', () {
@@ -41,8 +41,8 @@ void main() {
       quickLinkRepositoryMock = setupQuickLinkRepositoryMock();
       QuickLinkRepositoryMock.stubGetCachedQuickLinks(quickLinkRepositoryMock);
 
-      QuickLinkRepositoryMock.stubGetQuickLinkDataFromCacheException(quickLinkRepositoryMock);
-      QuickLinkRepositoryMock.stubGetHiddenQuickLinkIdsFromCacheException(quickLinkRepositoryMock);
+      QuickLinkRepositoryMock.stubGetQuickLinksOrderFromCacheException(quickLinkRepositoryMock);
+      QuickLinkRepositoryMock.stubGetHiddenQuickLinksFromCacheException(quickLinkRepositoryMock);
     });
 
     tearDown(() {

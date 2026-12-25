@@ -24,8 +24,8 @@ void main() {
 
   late WebLinkCardViewModel viewModel;
 
-  final quickLink = QuickLink(id: 1, image: const Icon(Icons.ac_unit), name: 'test', link: 'testlink');
-  final securityQuickLink = QuickLink(id: 1, image: const Icon(Icons.ac_unit), name: 'test', link: 'security');
+  final quickLink = QuickLink(image: const Icon(Icons.ac_unit), name: 'test', link: 'testlink');
+  final securityQuickLink = QuickLink(image: const Icon(Icons.ac_unit), name: 'test', link: 'security');
 
   group('WebLinkCardViewModel - ', () {
     setUp(() async {

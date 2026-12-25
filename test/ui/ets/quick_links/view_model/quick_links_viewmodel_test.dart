@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 // Project imports:
 import 'package:notredame/data/models/quick_link.dart';
-import 'package:notredame/data/models/quick_link_data.dart';
 import 'package:notredame/data/repositories/quick_link_repository.dart';
 import 'package:notredame/ui/ets/quick_links/view_model/quick_links_viewmodel.dart';
 import '../../../../data/mocks/repositories/quick_links_repository_mock.dart';
@@ -16,7 +15,6 @@ void main() {
   late QuickLinksViewModel viewModel;
 
   // Sample data for tests
-  late QuickLinkData quickLinkDataSample;
   late QuickLink quickLinkSample;
   late QuickLink anotherQuickLink;
 
@@ -27,9 +25,8 @@ void main() {
       QuickLinkRepositoryMock.stubGetCachedQuickLinks(quickLinkRepositoryMock);
 
       viewModel = QuickLinksViewModel();
-      quickLinkSample = QuickLink(id: 2, name: 'MonÉTS', image: const SizedBox(), link: 'https://portail.etsmtl.ca');
-      anotherQuickLink = QuickLink(id: 21, name: 'BRP', image: const SizedBox(), link: 'https://www.etsmtl.ca');
-      quickLinkDataSample = QuickLinkData(id: quickLinkSample.id, index: 0);
+      quickLinkSample = QuickLink(name: 'MonÉTS', image: const SizedBox(), link: 'https://portail.etsmtl.ca');
+      anotherQuickLink = QuickLink(name: 'BRP', image: const SizedBox(), link: 'https://www.etsmtl.ca');
     });
 
     tearDown(() {
@@ -42,14 +39,11 @@ void main() {
           quickLinkRepositoryMock,
           toReturn: [quickLinkSample, anotherQuickLink],
         );
-        QuickLinkRepositoryMock.stubGetQuickLinkDataFromCache(
+        QuickLinkRepositoryMock.stubGetQuickLinksOrderFromCache(
           quickLinkRepositoryMock,
-          toReturn: [
-            QuickLinkData(id: anotherQuickLink.id, index: 0),
-            QuickLinkData(id: quickLinkSample.id, index: 1),
-          ],
+          toReturn: [anotherQuickLink.link, quickLinkSample.link],
         );
-        QuickLinkRepositoryMock.stubGetHiddenQuickLinkIdsFromCache(quickLinkRepositoryMock);
+        QuickLinkRepositoryMock.stubGetHiddenQuickLinksFromCache(quickLinkRepositoryMock);
 
         final result = await viewModel.getUserQuickLinks();
 
@@ -59,8 +53,8 @@ void main() {
 
       test('Should return the available links if the user never customized them', () async {
         QuickLinkRepositoryMock.stubGetQuickLinks(quickLinkRepositoryMock, toReturn: [quickLinkSample]);
-        QuickLinkRepositoryMock.stubGetQuickLinkDataFromCacheException(quickLinkRepositoryMock);
-        QuickLinkRepositoryMock.stubGetHiddenQuickLinkIdsFromCacheException(quickLinkRepositoryMock);
+        QuickLinkRepositoryMock.stubGetQuickLinksOrderFromCacheException(quickLinkRepositoryMock);
+        QuickLinkRepositoryMock.stubGetHiddenQuickLinksFromCacheException(quickLinkRepositoryMock);
 
         final result = await viewModel.getUserQuickLinks();
 
@@ -104,8 +98,11 @@ void main() {
     group('futureToRun -', () {
       test('Should fetch and set quick links', () async {
         QuickLinkRepositoryMock.stubGetQuickLinks(quickLinkRepositoryMock, toReturn: [quickLinkSample]);
-        QuickLinkRepositoryMock.stubGetQuickLinkDataFromCache(quickLinkRepositoryMock, toReturn: [quickLinkDataSample]);
-        QuickLinkRepositoryMock.stubGetHiddenQuickLinkIdsFromCache(quickLinkRepositoryMock);
+        QuickLinkRepositoryMock.stubGetQuickLinksOrderFromCache(
+          quickLinkRepositoryMock,
+          toReturn: [quickLinkSample.link],
+        );
+        QuickLinkRepositoryMock.stubGetHiddenQuickLinksFromCache(quickLinkRepositoryMock);
 
         final result = await viewModel.futureToRun();
 
@@ -115,8 +112,8 @@ void main() {
 
       test('Should have no links when Remote Config and the cache are both unavailable', () async {
         QuickLinkRepositoryMock.stubGetQuickLinks(quickLinkRepositoryMock);
-        QuickLinkRepositoryMock.stubGetQuickLinkDataFromCacheException(quickLinkRepositoryMock);
-        QuickLinkRepositoryMock.stubGetHiddenQuickLinkIdsFromCacheException(quickLinkRepositoryMock);
+        QuickLinkRepositoryMock.stubGetQuickLinksOrderFromCacheException(quickLinkRepositoryMock);
+        QuickLinkRepositoryMock.stubGetHiddenQuickLinksFromCacheException(quickLinkRepositoryMock);
 
         final result = await viewModel.futureToRun();
 
@@ -130,23 +127,23 @@ void main() {
           quickLinkRepositoryMock,
           toReturn: [quickLinkSample, anotherQuickLink],
         );
-        QuickLinkRepositoryMock.stubGetQuickLinkDataFromCacheException(quickLinkRepositoryMock);
-        QuickLinkRepositoryMock.stubGetHiddenQuickLinkIdsFromCacheException(quickLinkRepositoryMock);
+        QuickLinkRepositoryMock.stubGetQuickLinksOrderFromCacheException(quickLinkRepositoryMock);
+        QuickLinkRepositoryMock.stubGetHiddenQuickLinksFromCacheException(quickLinkRepositoryMock);
 
-        final shownLists = <List<int>>[];
-        viewModel.addListener(() => shownLists.add(viewModel.quickLinkList.map((e) => e.id).toList()));
+        final shownLists = <List<String>>[];
+        viewModel.addListener(() => shownLists.add(viewModel.quickLinkList.map((e) => e.link).toList()));
 
         final result = await viewModel.futureToRun();
 
-        expect(shownLists.first, [quickLinkSample.id]);
+        expect(shownLists.first, [quickLinkSample.link]);
         expect(result, [quickLinkSample, anotherQuickLink]);
       });
 
       test('Should not show the skeleton once cached links are loaded', () async {
         QuickLinkRepositoryMock.stubGetCachedQuickLinks(quickLinkRepositoryMock, toReturn: [quickLinkSample]);
         QuickLinkRepositoryMock.stubGetQuickLinks(quickLinkRepositoryMock, toReturn: [quickLinkSample]);
-        QuickLinkRepositoryMock.stubGetQuickLinkDataFromCacheException(quickLinkRepositoryMock);
-        QuickLinkRepositoryMock.stubGetHiddenQuickLinkIdsFromCacheException(quickLinkRepositoryMock);
+        QuickLinkRepositoryMock.stubGetQuickLinksOrderFromCacheException(quickLinkRepositoryMock);
+        QuickLinkRepositoryMock.stubGetHiddenQuickLinksFromCacheException(quickLinkRepositoryMock);
 
         await viewModel.futureToRun();
 

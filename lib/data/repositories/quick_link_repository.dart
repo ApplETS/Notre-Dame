@@ -3,7 +3,6 @@ import 'dart:convert';
 
 // Project imports:
 import 'package:notredame/data/models/quick_link.dart';
-import 'package:notredame/data/models/quick_link_data.dart';
 import 'package:notredame/data/models/quick_link_icons.dart';
 import 'package:notredame/data/models/quick_link_remote_data.dart';
 import 'package:notredame/data/repositories/settings_repository.dart';
@@ -28,39 +27,16 @@ class QuickLinkRepository {
   final AnalyticsService _analyticsService = locator<AnalyticsService>();
   final SettingsRepository _settingsRepository = locator<SettingsRepository>();
 
-  /// Order of the visible links chosen by the user ([QuickLinkData] list).
-  static const String quickLinksCacheKey = "quickLinksCache";
+  /// Links (URLs) of the visible links, in the order chosen by the user.
+  ///
+  /// New key: the old caches were keyed by id, so the user's order/hidden links reset once after the update.
+  static const String quickLinksOrderCacheKey = "quickLinksOrderCache";
 
-  /// Ids of the links the user hid.
-  static const String hiddenQuickLinksCacheKey = "hiddenQuickLinksCache";
+  /// Links (URLs) the user hid.
+  static const String hiddenQuickLinksCacheKey = "hiddenQuickLinksByLinkCache";
 
   /// Last valid `quicklinks_values` received from Remote Config, used when Firebase is unavailable.
   static const String remoteQuickLinksCacheKey = "remoteQuickLinksCache";
-
-  /// Ids of the links bundled in versions of the app before Remote Config, see [applyUserPreferences].
-  static const Set<int> legacyQuickLinkIds = {
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12,
-    13,
-    14,
-    15,
-    16,
-    17,
-    18,
-    19,
-    20,
-    21,
-  };
 
   /// Links saved from the last valid Remote Config value, without waiting on the network.
   ///
@@ -88,7 +64,6 @@ class QuickLinkRepository {
     return data
         .map(
           (link) => QuickLink(
-            id: link.id,
             name: isFrench ? link.nameFr : link.nameEn,
             image: buildQuickLinkImage(svg: link.svg),
             link: link.link,
@@ -124,66 +99,61 @@ class QuickLinkRepository {
     return null;
   }
 
-  Future<List<QuickLinkData>> getQuickLinkDataFromCache() async {
-    final cacheData = await _cacheManager.get(quickLinksCacheKey);
-    final responseCache = jsonDecode(cacheData) as List<dynamic>;
-
-    return responseCache.map((e) => QuickLinkData.fromJson(e as Map<String, dynamic>)).toList();
+  Future<List<String>> getQuickLinksOrderFromCache() async {
+    final cacheData = await _cacheManager.get(quickLinksOrderCacheKey);
+    return (jsonDecode(cacheData) as List<dynamic>).cast<String>();
   }
 
-  Future<void> updateQuickLinkDataToCache(List<QuickLink> quickLinkList) async {
-    final quickLinkDataList = quickLinkList
-        .asMap()
-        .entries
-        .map((e) => QuickLinkData(id: e.value.id, index: e.key))
-        .toList();
-
-    await _cacheManager.update(quickLinksCacheKey, jsonEncode(quickLinkDataList));
+  Future<void> updateQuickLinksOrderToCache(List<QuickLink> quickLinkList) async {
+    await _cacheManager.update(quickLinksOrderCacheKey, jsonEncode(quickLinkList.map((e) => e.link).toList()));
   }
 
-  Future<List<int>> getHiddenQuickLinkIdsFromCache() async {
+  Future<List<String>> getHiddenQuickLinksFromCache() async {
     final cacheData = await _cacheManager.get(hiddenQuickLinksCacheKey);
-    return (jsonDecode(cacheData) as List<dynamic>).map((e) => e as int).toList();
+    return (jsonDecode(cacheData) as List<dynamic>).cast<String>();
   }
 
   Future<void> updateHiddenQuickLinksToCache(List<QuickLink> hiddenQuickLinks) async {
-    await _cacheManager.update(hiddenQuickLinksCacheKey, jsonEncode(hiddenQuickLinks.map((e) => e.id).toList()));
+    await _cacheManager.update(hiddenQuickLinksCacheKey, jsonEncode(hiddenQuickLinks.map((e) => e.link).toList()));
   }
 
-  /// Apply the user's order and hidden links on top of [available].
+  /// Apply the user's order and hidden links on top of [available] (links are matched by URL).
   ///
   /// - links in [savedOrder] keep the user's order (links removed from Remote Config are dropped)
-  /// - links in [hiddenIds] go to the hidden list
+  /// - links in [hiddenLinks] go to the hidden list
   /// - any other link is NEW: appended at the end of the visible list, so adding a link never resets the order
-  ///
-  /// [legacyKnownIds]: versions before Remote Config only saved the visible order. When [hiddenIds] was never
-  /// saved, every link of that old bundled list ([legacyQuickLinkIds]) missing from [savedOrder] is considered
-  /// hidden by the user.
   static UserQuickLinks applyUserPreferences({
     required List<QuickLink> available,
-    required List<QuickLinkData>? savedOrder,
-    required List<int>? hiddenIds,
-    required Set<int> legacyKnownIds,
+    required List<String>? savedOrder,
+    required List<String>? hiddenLinks,
   }) {
     if (savedOrder == null) {
-      return UserQuickLinks(visible: List.of(available), hidden: []);
+      final hidden = (hiddenLinks ?? []).toSet();
+      return UserQuickLinks(
+        visible: [
+          for (final link in available)
+            if (!hidden.contains(link.link)) link,
+        ],
+        hidden: [
+          for (final link in available)
+            if (hidden.contains(link.link)) link,
+        ],
+      );
     }
 
-    final byId = {for (final link in available) link.id: link};
-    final sortedOrder = List.of(savedOrder)..sort((a, b) => a.index.compareTo(b.index));
-    final orderedIds = sortedOrder.map((e) => e.id).toList();
-    final orderedIdSet = orderedIds.toSet();
-    final hiddenIdSet = (hiddenIds ?? legacyKnownIds.where((id) => !orderedIdSet.contains(id))).toSet();
+    final byLink = {for (final link in available) link.link: link};
+    final orderedSet = savedOrder.toSet();
+    final hiddenSet = (hiddenLinks ?? []).toSet();
 
     final visible = <QuickLink>[
-      for (final id in orderedIds)
-        if (byId.containsKey(id)) byId[id]!,
+      for (final url in savedOrder)
+        if (byLink.containsKey(url) && !hiddenSet.contains(url)) byLink[url]!,
       for (final link in available)
-        if (!orderedIdSet.contains(link.id) && !hiddenIdSet.contains(link.id)) link,
+        if (!orderedSet.contains(link.link) && !hiddenSet.contains(link.link)) link,
     ];
     final hidden = <QuickLink>[
       for (final link in available)
-        if (!orderedIdSet.contains(link.id) && hiddenIdSet.contains(link.id)) link,
+        if (hiddenSet.contains(link.link)) link,
     ];
 
     return UserQuickLinks(visible: visible, hidden: hidden);

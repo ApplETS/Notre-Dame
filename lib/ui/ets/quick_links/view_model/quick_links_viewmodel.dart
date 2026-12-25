@@ -3,7 +3,6 @@ import 'package:stacked/stacked.dart';
 
 // Project imports:
 import 'package:notredame/data/models/quick_link.dart';
-import 'package:notredame/data/models/quick_link_data.dart';
 import 'package:notredame/data/repositories/quick_link_repository.dart';
 import 'package:notredame/locator.dart';
 
@@ -28,30 +27,29 @@ class QuickLinksViewModel extends FutureViewModel<List<QuickLink>> {
   }
 
   Future<UserQuickLinks> _applyUserPreferences(List<QuickLink> available) async {
-    List<QuickLinkData>? savedOrder;
+    List<String>? savedOrder;
     try {
-      savedOrder = await _quickLinkRepository.getQuickLinkDataFromCache();
+      savedOrder = await _quickLinkRepository.getQuickLinksOrderFromCache();
     } catch (_) {
-      // user never customized the links
+      // user never reordered the links
     }
 
-    List<int>? hiddenIds;
+    List<String>? hiddenLinks;
     try {
-      hiddenIds = await _quickLinkRepository.getHiddenQuickLinkIdsFromCache();
+      hiddenLinks = await _quickLinkRepository.getHiddenQuickLinksFromCache();
     } catch (_) {
-      // saved by an older version of the app, see applyUserPreferences
+      // user never hid a link
     }
 
     return QuickLinkRepository.applyUserPreferences(
       available: available,
       savedOrder: savedOrder,
-      hiddenIds: hiddenIds,
-      legacyKnownIds: QuickLinkRepository.legacyQuickLinkIds,
+      hiddenLinks: hiddenLinks,
     );
   }
 
   Future<void> _saveToCache() async {
-    await _quickLinkRepository.updateQuickLinkDataToCache(quickLinkList);
+    await _quickLinkRepository.updateQuickLinksOrderToCache(quickLinkList);
     await _quickLinkRepository.updateHiddenQuickLinksToCache(deletedQuickLinks);
   }
 
