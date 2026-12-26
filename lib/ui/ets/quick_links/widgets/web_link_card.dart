@@ -11,8 +11,10 @@ import 'package:notredame/ui/ets/quick_links/view_model/web_link_card_viewmodel.
 
 class WebLinkCard extends StatelessWidget {
   final QuickLink _links;
+  final Color? backgroundColor;
+  final Color headerColor;
 
-  const WebLinkCard(this._links, {super.key});
+  const WebLinkCard(this._links, {super.key, this.backgroundColor, this.headerColor = AppPalette.etsLightRed});
 
   static const double _cardElevation = 4.0;
   static const double _cardBorderRadius = 10.0;
@@ -32,6 +34,7 @@ class WebLinkCard extends StatelessWidget {
       return ConstrainedBox(
         constraints: const BoxConstraints.expand(),
         child: Card(
+          color: backgroundColor,
           elevation: _cardElevation,
           child: InkWell(
             borderRadius: const BorderRadius.all(Radius.circular(_cardBorderRadius)),
@@ -40,9 +43,9 @@ class WebLinkCard extends StatelessWidget {
             child: Column(
               children: [
                 DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: AppPalette.etsLightRed,
-                    borderRadius: BorderRadius.only(
+                  decoration: BoxDecoration(
+                    color: headerColor,
+                    borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(_titleBorderRadius),
                       topRight: Radius.circular(_titleBorderRadius),
                     ),
@@ -52,16 +55,18 @@ class WebLinkCard extends StatelessWidget {
                     height: _titleHeaderHeight,
                     child: Padding(
                       padding: const EdgeInsets.all(_titlePadding),
-                      child: AutoSizeText(
-                        _links.name,
-                        maxLines: _titleMaxLines,
-                        minFontSize: _titleMinFontSize,
-                        stepGranularity: 1,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: _titleFontSize,
-                          fontWeight: FontWeight.w700,
+                      child: Center(
+                        child: AutoSizeText(
+                          _links.name,
+                          maxLines: _titleMaxLines,
+                          minFontSize: _titleMinFontSize,
+                          stepGranularity: 1,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: headerColor.computeLuminance() > 0.5 ? AppPalette.grey.black : AppPalette.grey.white,
+                            fontSize: _titleFontSize,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
