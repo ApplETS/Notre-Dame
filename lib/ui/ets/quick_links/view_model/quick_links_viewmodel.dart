@@ -3,15 +3,10 @@ import 'package:stacked/stacked.dart';
 
 // Project imports:
 import 'package:notredame/data/models/quick_link.dart';
-import 'package:notredame/data/models/quick_link_data.dart';
 import 'package:notredame/data/repositories/quick_link_repository.dart';
-import 'package:notredame/l10n/app_localizations.dart';
 import 'package:notredame/locator.dart';
 
 class QuickLinksViewModel extends FutureViewModel<List<QuickLink>> {
-  /// Localization class of the application.
-  final AppIntl _appIntl;
-
   /// used to get all links for ETS page
   List<QuickLink> quickLinkList = [];
 
@@ -19,63 +14,82 @@ class QuickLinksViewModel extends FutureViewModel<List<QuickLink>> {
 
   final QuickLinkRepository _quickLinkRepository = locator<QuickLinkRepository>();
 
-  QuickLinksViewModel(AppIntl intl) : _appIntl = intl;
+  /// True when no link is loaded (nothing cached yet, or offline before the first fetch).
+  bool get hasNoQuickLinks => quickLinkList.isEmpty && deletedQuickLinks.isEmpty;
 
-  Future<List<QuickLink>> getQuickLinks() async {
-    List<QuickLinkData> quickLinkDataList = [];
-    try {
-      quickLinkDataList = await _quickLinkRepository.getQuickLinkDataFromCache();
-    } catch (e) {
-      // if cache is not initialized, return default list
-      return _quickLinkRepository.getDefaultQuickLinks(_appIntl);
-    }
+  /// Skeleton only on the very first load: once links are cached they are shown right away
+  /// while Remote Config refreshes in the background.
+  bool get showSkeleton => isBusy && hasNoQuickLinks;
 
-    // otherwise, return quickLinks according to the cache
-    final defaultQuickLinks = _quickLinkRepository.getDefaultQuickLinks(_appIntl);
-    quickLinkDataList.sort((a, b) => a.index.compareTo(b.index));
-    return quickLinkDataList
-        .map((data) => defaultQuickLinks.firstWhere((quickLink) => quickLink.id == data.id))
-        .toList();
+  /// Load the links (Remote Config / cache) and apply the user's order and hidden links.
+  Future<UserQuickLinks> getUserQuickLinks() async {
+    return _applyUserPreferences(await _quickLinkRepository.getQuickLinks());
   }
 
-  Future<List<QuickLink>> getDeletedQuickLinks() async {
-    // Get ids from current quick links
-    final currentQuickLinkIds = quickLinkList.map((e) => e.id).toList();
+  Future<UserQuickLinks> _applyUserPreferences(List<QuickLink> available) async {
+    List<String>? savedOrder;
+    try {
+      savedOrder = await _quickLinkRepository.getQuickLinksOrderFromCache();
+    } catch (_) {
+      // user never reordered the links
+    }
 
-    // Return those not in current quick links but in default list
-    return _quickLinkRepository
-        .getDefaultQuickLinks(_appIntl)
-        .where((element) => !currentQuickLinkIds.contains(element.id))
-        .toList();
+    List<String>? hiddenLinks;
+    try {
+      hiddenLinks = await _quickLinkRepository.getHiddenQuickLinksFromCache();
+    } catch (_) {
+      // user never hid a link
+    }
+
+    return QuickLinkRepository.applyUserPreferences(
+      available: available,
+      savedOrder: savedOrder,
+      hiddenLinks: hiddenLinks,
+    );
+  }
+
+  Future<void> _saveToCache() async {
+    await _quickLinkRepository.updateQuickLinksOrderToCache(quickLinkList);
+    await _quickLinkRepository.updateHiddenQuickLinksToCache(deletedQuickLinks);
   }
 
   Future deleteQuickLink(int index) async {
     final deletedQuickLink = quickLinkList.removeAt(index);
     deletedQuickLinks.add(deletedQuickLink);
-    await _quickLinkRepository.updateQuickLinkDataToCache(quickLinkList);
+    await _saveToCache();
     notifyListeners();
   }
 
   Future restoreQuickLink(int index) async {
     final deletedQuickLink = deletedQuickLinks.removeAt(index);
     quickLinkList.add(deletedQuickLink);
-    await _quickLinkRepository.updateQuickLinkDataToCache(quickLinkList);
+    await _saveToCache();
     notifyListeners();
   }
 
   Future reorderQuickLinks(int oldIndex, int newIndex) async {
     final QuickLink item = quickLinkList.removeAt(oldIndex);
     quickLinkList.insert(newIndex, item);
-    await _quickLinkRepository.updateQuickLinkDataToCache(quickLinkList);
+    await _saveToCache();
     notifyListeners();
+  }
+
+  void _setUserQuickLinks(UserQuickLinks userQuickLinks) {
+    quickLinkList = userQuickLinks.visible;
+    deletedQuickLinks = userQuickLinks.hidden;
   }
 
   @override
   Future<List<QuickLink>> futureToRun() async {
-    setBusyForObject(quickLinkList, true);
-    quickLinkList = await getQuickLinks();
-    deletedQuickLinks = await getDeletedQuickLinks();
-    setBusyForObject(quickLinkList, false);
+    // 1. cached links right away (no skeleton when the cache is filled)
+    final cached = await _quickLinkRepository.getCachedQuickLinks();
+    if (cached != null && cached.isNotEmpty) {
+      _setUserQuickLinks(await _applyUserPreferences(cached));
+      notifyListeners();
+    }
+
+    // 2. then the latest links from Remote Config (falls back to the cache)
+    _setUserQuickLinks(await getUserQuickLinks());
     return quickLinkList;
   }
 }

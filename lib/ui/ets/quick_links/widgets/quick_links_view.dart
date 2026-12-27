@@ -1,6 +1,7 @@
 // Package imports:
 import 'package:material_ui/material_ui.dart';
 import 'package:reorderable_grid_view/reorderable_grid_view.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:stacked/stacked.dart';
 
 // Project imports:
@@ -23,6 +24,9 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
   // Enable/Disable the edit state
   bool _editMode = false;
 
+  /// Number of placeholder cards drawn while the links load for the first time.
+  static const int _skeletonLinkCount = 18;
+
   // Animation Controller for Shake Animation
   late AnimationController _controller;
   late Animation<double> _animation;
@@ -38,11 +42,41 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) => ViewModelBuilder<QuickLinksViewModel>.reactive(
-    viewModelBuilder: () => QuickLinksViewModel(AppIntl.of(context)!),
+    viewModelBuilder: () => QuickLinksViewModel(),
     builder: (context, model, child) => Scaffold(body: _buildBody(context, model)),
   );
 
   Widget _buildBody(BuildContext context, QuickLinksViewModel model) {
+    if (model.showSkeleton) {
+      final fakeLink = QuickLink(name: 'Loading', image: const Icon(Icons.link), link: '');
+      return Skeletonizer(
+        child: GridView.count(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.only(top: 8.0, left: 8.0, right: 8.0, bottom: NavigationMenu.overlapHeight(context)),
+          mainAxisSpacing: 2.0,
+          crossAxisSpacing: 2.0,
+          crossAxisCount: _crossAxisCount(),
+          children: List.generate(_skeletonLinkCount, (_) => WebLinkCardBody(fakeLink)),
+        ),
+      );
+    }
+
+    if (!model.isBusy && model.hasNoQuickLinks) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(AppIntl.of(context)!.error_no_internet_connection, textAlign: TextAlign.center),
+              const SizedBox(height: 8),
+              TextButton(onPressed: model.initialise, child: Text(AppIntl.of(context)!.retry)),
+            ],
+          ),
+        ),
+      );
+    }
+
     return GestureDetector(
       onTap: () {
         if (_editMode) {
@@ -74,25 +108,16 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
     Widget Function(QuickLinksViewModel, int) buildButtonFunction, {
     required bool blockReorder,
   }) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    int crossAxisCount;
-
-    if (screenWidth > 310 && screenWidth < 440) {
-      crossAxisCount = 3;
-    } else {
-      crossAxisCount = (screenWidth / 110).floor().clamp(1, double.infinity).toInt();
-    }
-
     return ReorderableGridView.count(
       dragEnabled: !blockReorder,
       padding: EdgeInsets.only(top: 8.0, left: 8.0, right: 8.0, bottom: NavigationMenu.overlapHeight(context)),
       mainAxisSpacing: 2.0,
       crossAxisSpacing: 2.0,
-      crossAxisCount: crossAxisCount,
+      crossAxisCount: _crossAxisCount(),
       dragWidgetBuilder: (index, widget) => _buildGridChild(model, index, quickLinks, buildButtonFunction),
       children: List.generate(quickLinks.length, (index) {
         return KeyedSubtree(
-          key: ValueKey(quickLinks[index].id),
+          key: ValueKey(quickLinks[index].link),
           child: _buildGridChild(model, index, quickLinks, buildButtonFunction),
         );
       }),
@@ -102,6 +127,12 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
         });
       },
     );
+  }
+
+  int _crossAxisCount() {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    if (screenWidth > 310 && screenWidth < 440) return 3;
+    return (screenWidth / 110).floor().clamp(1, double.infinity).toInt();
   }
 
   Widget _buildGridChild(
@@ -127,8 +158,7 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
         child: Stack(
           children: [
             WebLinkCard(quickLinks[index]),
-            if (_editMode && quickLinks[index].id != 1) // Don't show delete button for Security QuickLink
-              Positioned(top: 0, left: 0, child: buildButtonFunction(model, index)),
+            if (_editMode) Positioned(top: 0, left: 0, child: buildButtonFunction(model, index)),
           ],
         ),
       ),
