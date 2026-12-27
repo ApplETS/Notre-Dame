@@ -83,6 +83,9 @@ void main() {
         await tester.pump();
 
         expect(find.byWidgetPredicate((widget) => widget is Skeletonizer), findsOneWidget);
+        // placeholder cards only: no WebLinkCard, so the skeleton needs no navigation/launch-url service
+        expect(find.byType(WebLinkCardBody), findsWidgets);
+        expect(find.byType(WebLinkCard), findsNothing);
 
         remote.complete(links);
         await tester.pumpAndSettle();

@@ -24,6 +24,9 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
   // Enable/Disable the edit state
   bool _editMode = false;
 
+  /// Number of placeholder cards drawn while the links load for the first time.
+  static const int _skeletonLinkCount = 18;
+
   // Animation Controller for Shake Animation
   late AnimationController _controller;
   late Animation<double> _animation;
@@ -45,15 +48,17 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
 
   Widget _buildBody(BuildContext context, QuickLinksViewModel model) {
     if (model.showSkeleton) {
-      final fakeLinks = List.generate(
-        9,
-        (index) => QuickLink(
-          name: 'Loading',
-          image: const FittedBox(child: Icon(Icons.link)),
-          link: 'loading-$index',
+      final fakeLink = QuickLink(name: 'Loading', image: const Icon(Icons.link), link: '');
+      return Skeletonizer(
+        child: GridView.count(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.only(top: 8.0, left: 8.0, right: 8.0, bottom: NavigationMenu.overlapHeight(context)),
+          mainAxisSpacing: 2.0,
+          crossAxisSpacing: 2.0,
+          crossAxisCount: _crossAxisCount(),
+          children: List.generate(_skeletonLinkCount, (_) => WebLinkCardBody(fakeLink)),
         ),
       );
-      return Skeletonizer(child: _buildReorderableGridView(model, fakeLinks, _buildDeleteButton, blockReorder: true));
     }
 
     if (!model.isBusy && model.hasNoQuickLinks) {
@@ -103,21 +108,12 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
     Widget Function(QuickLinksViewModel, int) buildButtonFunction, {
     required bool blockReorder,
   }) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    int crossAxisCount;
-
-    if (screenWidth > 310 && screenWidth < 440) {
-      crossAxisCount = 3;
-    } else {
-      crossAxisCount = (screenWidth / 110).floor().clamp(1, double.infinity).toInt();
-    }
-
     return ReorderableGridView.count(
       dragEnabled: !blockReorder,
       padding: EdgeInsets.only(top: 8.0, left: 8.0, right: 8.0, bottom: NavigationMenu.overlapHeight(context)),
       mainAxisSpacing: 2.0,
       crossAxisSpacing: 2.0,
-      crossAxisCount: crossAxisCount,
+      crossAxisCount: _crossAxisCount(),
       dragWidgetBuilder: (index, widget) => _buildGridChild(model, index, quickLinks, buildButtonFunction),
       children: List.generate(quickLinks.length, (index) {
         return KeyedSubtree(
@@ -131,6 +127,12 @@ class _QuickLinksViewState extends State<QuickLinksView> with SingleTickerProvid
         });
       },
     );
+  }
+
+  int _crossAxisCount() {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    if (screenWidth > 310 && screenWidth < 440) return 3;
+    return (screenWidth / 110).floor().clamp(1, double.infinity).toInt();
   }
 
   Widget _buildGridChild(

@@ -13,28 +13,14 @@ const ColorFilter quickLinkColorFilter = ColorFilter.mode(AppPalette.etsLightRed
 Widget quickLinkPlaceholderIcon() => const FittedBox(child: Icon(Icons.link, color: AppPalette.etsLightRed));
 
 /// Build the image of a quick link from the raw SVG received in Remote Config, or the placeholder.
+///
+/// [SvgPicture.string] doesn't throw on malformed markup: it parses when rendered and calls [errorBuilder].
 Widget buildQuickLinkImage({String? svg}) {
   if (svg == null) return quickLinkPlaceholderIcon();
 
-  try {
-    return SvgPicture.string(
-      validateQuickLinkSvg(svg),
-      colorFilter: quickLinkColorFilter,
-      // The SVG markup itself is parsed when rendered, so a malformed SVG is handled here, not by the catch.
-      errorBuilder: (context, error, stackTrace) => quickLinkPlaceholderIcon(),
-    );
-  } on FormatException {
-    return quickLinkPlaceholderIcon();
-  }
-}
-
-/// Return the trimmed SVG markup of [svg].
-///
-/// Throws a [FormatException] if [svg] does not contain an `<svg>` element.
-String validateQuickLinkSvg(String svg) {
-  final value = svg.trim();
-  if (!value.contains('<svg')) {
-    throw const FormatException('Quick link svg does not contain an <svg> element');
-  }
-  return value;
+  return SvgPicture.string(
+    svg,
+    colorFilter: quickLinkColorFilter,
+    errorBuilder: (context, error, stackTrace) => quickLinkPlaceholderIcon(),
+  );
 }
